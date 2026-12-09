@@ -259,6 +259,7 @@ export const deleteProduct = async (id: string) => {
 export const getProductById = async (id: string) => {
   return executeAction({
     actionFn: async () => {
+      await requireAdmin();
       return await prisma.product.findUnique({
         where: {
           id,
@@ -510,6 +511,7 @@ export const toggleDiscountCodeActive = async (
 export const deleteDiscountCode = async (id: string) => {
   return executeAction({
     actionFn: async () => {
+      await requireAdmin();
       return await prisma.discountCode.delete({
         where: {
           id,
@@ -522,6 +524,7 @@ export const deleteDiscountCode = async (id: string) => {
 export const getDiscountCodeById = async (id: string) => {
   return executeAction({
     actionFn: async () => {
+      await requireAdmin();
       return await prisma.discountCode.findUnique({
         where: {
           id,
@@ -537,6 +540,7 @@ export const updateDiscountCode = async (
 ) => {
   return executeAction({
     actionFn: async () => {
+      await requireAdmin();
       return await prisma.discountCode.update({
         where: {
           id,
