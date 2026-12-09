@@ -2,6 +2,7 @@
 import React from "react";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import { useLogout } from "@/features/auth/logout/services/useMutation";
 import {
   ChevronDown,
   KeyRound,
@@ -27,7 +28,8 @@ import ToggleTheme from "../common/toggle-theme";
 export default function AppTopBar() {
   const { data } = useMeQuery();
   const { toggleSidebar, open } = useSidebar();
-  console.log(open);
+
+  const { mutate: logout, isPending } = useLogout();
   return (
     <div className="bg-surface h-[70px] w-full flex justify-between items-center px-3 md:px-5 lg:px-8">
       <Button
@@ -84,11 +86,14 @@ export default function AppTopBar() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem className="py-2 cursor-pointer" asChild>
-                <Link href={"/dashboard/logout"}>
-                  <LogOut />
-                  Log out
-                </Link>
+              <DropdownMenuItem
+                className="py-2 cursor-pointer"
+                onSelect={() => logout()}
+                disabled={isPending}
+              >
+                <LogOut />
+
+                {isPending ? "Logging out..." : "Log out"}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
