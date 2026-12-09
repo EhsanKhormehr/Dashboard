@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
+import { useLogout } from "@/features/auth/logout/services/useMutation";
 import {
   Sidebar,
   SidebarContent,
@@ -25,25 +25,19 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-import {
-  ChevronRight,
-  LogOut,
-  Settings,
-} from "lucide-react";
+import { ChevronRight, LogOut, Settings } from "lucide-react";
 
 import { ROUTE_GROUPS } from "@/config/sidebar.config";
 
 export default function AppSidebar() {
   const pathname = usePathname();
 
+  const { mutate: logout, isPending } = useLogout();
+
   return (
     <Sidebar collapsible="icon">
-
       <SidebarHeader className="h-[70px] items-center justify-center">
-        <Link
-          href="/dashboard"
-          className="flex items-center justify-center"
-        >
+        <Link href="/dashboard" className="flex items-center justify-center">
           <Image
             src="/LogoLight.png"
             width={129}
@@ -73,14 +67,12 @@ export default function AppSidebar() {
       >
         <SidebarGroup className="p-0">
           <SidebarGroupContent>
-
             <SidebarMenu>
               {ROUTE_GROUPS.map((group) => {
                 const Icon = group.icon;
 
                 if (!group.items) {
-                  const isActive =
-                    pathname === group.href;
+                  const isActive = pathname === group.href;
 
                   return (
                     <SidebarMenuItem key={group.label}>
@@ -97,23 +89,18 @@ export default function AppSidebar() {
                         <Link href={group.href!}>
                           <Icon />
 
-                          <span>
-                            {group.label}
-                          </span>
+                          <span>{group.label}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
                 }
 
-                const hasActiveChild =
-                  group.items.some(
-                    (item) =>
-                      pathname === item.href ||
-                      pathname.startsWith(
-                        `${item.href}/`,
-                      ),
-                  );
+                const hasActiveChild = group.items.some(
+                  (item) =>
+                    pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`),
+                );
 
                 return (
                   <Collapsible
@@ -122,7 +109,6 @@ export default function AppSidebar() {
                     className="group/collapsible"
                   >
                     <SidebarMenuItem>
-
                       <CollapsibleTrigger asChild>
                         <SidebarMenuButton
                           isActive={hasActiveChild}
@@ -135,9 +121,7 @@ export default function AppSidebar() {
                         >
                           <Icon />
 
-                          <span>
-                            {group.label}
-                          </span>
+                          <span>{group.label}</span>
 
                           <ChevronRight
                             className="
@@ -154,19 +138,14 @@ export default function AppSidebar() {
                       <CollapsibleContent>
                         <SidebarMenuSub>
                           {group.items.map((item) => {
-                            const ItemIcon =
-                              item.icon;
+                            const ItemIcon = item.icon;
 
                             const isActive =
                               pathname === item.href ||
-                              pathname.startsWith(
-                                `${item.href}/`,
-                              );
+                              pathname.startsWith(`${item.href}/`);
 
                             return (
-                              <SidebarMenuSubItem
-                                key={item.href}
-                              >
+                              <SidebarMenuSubItem key={item.href}>
                                 <SidebarMenuSubButton
                                   asChild
                                   isActive={isActive}
@@ -174,9 +153,7 @@ export default function AppSidebar() {
                                   <Link href={item.href}>
                                     <ItemIcon />
 
-                                    <span>
-                                      {item.label}
-                                    </span>
+                                    <span>{item.label}</span>
                                   </Link>
                                 </SidebarMenuSubButton>
                               </SidebarMenuSubItem>
@@ -184,13 +161,11 @@ export default function AppSidebar() {
                           })}
                         </SidebarMenuSub>
                       </CollapsibleContent>
-
                     </SidebarMenuItem>
                   </Collapsible>
                 );
               })}
             </SidebarMenu>
-
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
@@ -202,14 +177,11 @@ export default function AppSidebar() {
         "
       >
         <SidebarMenu>
-
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               tooltip="Settings"
-              isActive={
-                pathname === "/dashboard/settings"
-              }
+              isActive={pathname === "/dashboard/settings"}
             >
               <Link href="/dashboard/settings">
                 <Settings />
@@ -219,15 +191,19 @@ export default function AppSidebar() {
           </SidebarMenuItem>
 
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Logout">
+            <SidebarMenuButton
+              tooltip="Logout"
+              className="cursor-pointer"
+              onClick={() => logout()}
+              disabled={isPending}
+            >
               <LogOut />
-              <span>Logout</span>
+
+              <span>{isPending ? "Logging out..." : "Logout"}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
-
         </SidebarMenu>
       </SidebarFooter>
-
     </Sidebar>
   );
 }
