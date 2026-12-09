@@ -1,110 +1,47 @@
 import { loginSchema } from "@/features/auth/login/types/schema";
+import { authJson, isSameOrigin, readAuthBody } from "@/features/auth/utils/http";
 import { verifyPassword } from "@/features/auth/utils/password";
-import {
-  AUTH_COOKIE_NAME,
-  generateSessionToken,
-  getSessionExpiresAt,
-} from "@/features/auth/utils/session";
+import { allowAuthAttempt } from "@/features/auth/utils/rateLimit";
+import { createSession } from "@/features/auth/utils/session";
+
 import { prisma } from "@/lib/prisma";
-import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
-import { ZodError } from "zod";
+import type { NextRequest } from "next/server";
+const DUMMY_HASH =
+  "$2b$12$nbeX2mAsLDk2u7KVvY6Qj.smoAGNlHT8ZPYL3Vae0XB/N7R3uxeVi";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const validatedData = loginSchema.parse(body);
-
+    if (!isSameOrigin(req)) return authJson({ message: "Forbidden" }, 403);
+    const parsed = loginSchema.safeParse(await readAuthBody(req));
+    if (!parsed.success) return authJson({ message: "Invalid form data" }, 400);
+    const { email, password } = parsed.data;
+    if (!(await allowAuthAttempt("login", email, 10)))
+      return authJson({ message: "Too many attempts. Try again later." }, 429);
     const user = await prisma.user.findUnique({
-      where: {
-        email: validatedData.email,
+      where: { email },
+      select: {
+        id: true,
+        userName: true,
+        email: true,
+        role: true,
+        password: true,
       },
     });
-
-    if (!user) {
-      return NextResponse.json(
-        {
-          message: "Invalid email or password",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
-
-    const isPasswordValid = await verifyPassword(
-      validatedData.password,
-      user.password,
-    );
-
-    if (!isPasswordValid) {
-      return NextResponse.json(
-        {
-          message: "Invalid email or password",
-        },
-        {
-          status: 401,
-        },
-      );
-    }
-
-    const sessionToken = generateSessionToken();
-    const expiresAt = getSessionExpiresAt();
-
-    await prisma.session.create({
-      data: {
-        token: sessionToken,
-        userId: user.id,
-        expiresAt: expiresAt,
+    const valid = await verifyPassword(password, user?.password ?? DUMMY_HASH);
+    if (!user || !valid)
+      return authJson({ message: "Invalid email or password" }, 401);
+    await createSession(user.id);
+    return authJson({
+      message: "Logged in successfully",
+      user: {
+        id: user.id,
+        userName: user.userName,
+        email: user.email,
+        role: user.role,
       },
     });
-
-    const cookieStore = await cookies();
-
-    cookieStore.set(AUTH_COOKIE_NAME, sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      expires: expiresAt,
-    });
-
-    return NextResponse.json(
-      {
-        message: "Logged in successfuly",
-        user: {
-          id: user.id,
-          userName: user.userName,
-          email: user.email,
-          role: user.role,
-        },
-      },
-      {
-        status: 200,
-      },
-    );
   } catch (error) {
-    if (error instanceof ZodError) {
-      return NextResponse.json(
-        {
-          message: "Invalid form data.",
-          errors: error.flatten().fieldErrors,
-        },
-        {
-          status: 400,
-        },
-      );
-    }
-
     console.error("LOGIN_ERROR", error);
-
-    return NextResponse.json(
-      {
-        message: "Something went wrong.",
-      },
-      {
-        status: 500,
-      },
-    );
+    return authJson({ message: "Something went wrong" }, 500);
   }
 }
