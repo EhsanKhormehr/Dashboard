@@ -32,6 +32,7 @@ export default function MyAccountForm() {
       email: userData.user.email,
       userName: userData.user.userName,
       password: "",
+      currentPassword: "",
     });
   }, [userData?.user, reset]);
 
@@ -42,6 +43,7 @@ export default function MyAccountForm() {
       email: data.email,
       userName: data.userName,
       password: data.password,
+      currentPassword: data.currentPassword,
     });
   };
   return (
@@ -57,8 +59,14 @@ export default function MyAccountForm() {
                 label="Email"
               />
               <ControlledInput<MyAccountFormValues>
+                name="currentPassword"
+                type="password"
+                placeholder="********"
+                label="Current password (required for email/password change)"
+              />
+              <ControlledInput<MyAccountFormValues>
                 name="password"
-                type="text"
+                type="password"
                 placeholder="********"
                 label="Password"
               />
