@@ -10,7 +10,8 @@ type LayoutProps = {
 };
 
 const Layout = async({ children }: LayoutProps) => {
-  const currentUser= await getCurrentUser()
+  const currentUser= await getCurrentUser();
+  if (!currentUser) redirect("/login");
   if (currentUser?.role === "ADMIN") {
     redirect("/dashboard")
   }
