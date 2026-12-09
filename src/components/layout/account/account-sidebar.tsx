@@ -1,6 +1,7 @@
 "use client";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { useLogout } from "@/features/auth/logout/services/useMutation";
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/sidebar";
 import { accountMenuItems } from "@/config/account-sidebar.config";
 import { useMeQuery } from "@/features/auth/me/services/useQueries";
-import { LogOut } from "lucide-react";
+import { Loader2, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -22,7 +23,8 @@ const AccountSidebar = () => {
   const pathname = usePathname();
   const { data } = useMeQuery();
   const user = data?.user;
-  
+
+  const { mutate: logout, isPending } = useLogout();
   return (
     <Sidebar collapsible="icon" className="z-20">
       <SidebarHeader>
@@ -32,13 +34,25 @@ const AccountSidebar = () => {
               <AvatarImage src={"/avatar-user.jpg"} alt="avatar" />
             </Avatar>
             <div className="flex flex-col ml-3 group-data-[collapsible=icon]:hidden max-w-[140px] ">
-              <span className="text-sm font-bold truncate">{user?.userName}</span>
+              <span className="text-sm font-bold truncate">
+                {user?.userName}
+              </span>
               <span className="text-xs mt-0.5 truncate">{user?.email}</span>
             </div>
           </div>
           <div className="group-data-[collapsible=icon]:hidden">
-            <Button variant={"ghost"}>
-              <LogOut className="size-[18px]" />
+            <Button
+              variant="ghost"
+              className="cursor-pointer"
+              aria-label="Log out"
+              onClick={() => logout()}
+              disabled={isPending}
+            >
+              {isPending ? (
+                <Loader2 className="size-[18px] animate-spin" />
+              ) : (
+                <LogOut className="size-[18px]" />
+              )}
             </Button>
           </div>
         </div>
