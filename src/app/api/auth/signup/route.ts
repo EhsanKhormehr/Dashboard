@@ -1,97 +1,37 @@
 import { signUpSchema } from "@/features/auth/signup/types/schema";
 import { hashPassword } from "@/features/auth/utils/password";
-import { AUTH_COOKIE_NAME, createSession } from "@/features/auth/utils/session";
 import { prisma } from "@/lib/prisma";
-import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { Prisma } from "../../../../../generated/prisma/client";
+import type { NextRequest } from "next/server";
+import { authJson, isSameOrigin, readAuthBody } from "@/features/auth/utils/http";
+import { allowAuthAttempt } from "@/features/auth/utils/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-
-    const data = signUpSchema.parse(body);
-
-    const existingUser = await prisma.user.findUnique({
-      where: {
-        email: data.email,
-      },
-    });
-
-    if (existingUser) {
-      return NextResponse.json(
-        {
-          message: "Email is already exist.",
-        },
-        {
-          status: 409,
-        },
-      );
-    }
-
-    const userCount = await prisma.user.count();
-
-    const hashedPassword = await hashPassword(data.password);
-
+    if (!isSameOrigin(req)) return authJson({ message: "Forbidden" }, 403);
+    const parsed = signUpSchema.safeParse(await readAuthBody(req));
+    if (!parsed.success) return authJson({ message: "Invalid form data" }, 400);
+    const { email, userName, password } = parsed.data;
+    if (!(await allowAuthAttempt("signup", email, 5)))
+      return authJson({ message: "Too many attempts. Try again later." }, 429);
     const user = await prisma.user.create({
       data: {
-        email: data.email,
-        userName: data.userName,
-        password: hashedPassword,
-        role: userCount === 0 ? "ADMIN" : "USER",
+        email,
+        userName,
+        password: await hashPassword(password),
+        role: "USER",
       },
-      select: {
-        id: true,
-        email: true,
-        userName: true,
-        role: true,
-        createdAt: true,
-      },
+      select: { id: true, email: true, userName: true, role: true },
     });
-
-    const session = await createSession(user.id);
-
-    const cookieStore = await cookies();
-
-    cookieStore.set(AUTH_COOKIE_NAME, session.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      expires: session.expiresAt,
-    });
-
-    return NextResponse.json(
-      {
-        message: "Signup successfuly",
-        user,
-      },
-      {
-        status: 201,
-      },
-    );
+    return authJson({ message: "Account created successfully", user }, 201);
   } catch (error) {
-    if (error instanceof ZodError) {
-      return NextResponse.json(
-        {
-          message: "Invalid form data.",
-          errors: error.flatten().fieldErrors,
-        },
-        {
-          status: 400,
-        },
-      );
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return authJson({ message: "Email is already registered" }, 409);
     }
-
     console.error("SIGNUP_ERROR", error);
-
-    return NextResponse.json(
-      {
-        message: "Something went wrong.",
-      },
-      {
-        status: 500,
-      },
-    );
+    return authJson({ message: "Something went wrong" }, 500);
   }
 }
