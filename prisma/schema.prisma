@@ -350,6 +350,7 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
 }
 
 model Menu {
@@ -438,4 +439,11 @@ enum PaymentMethod {
 enum DiscountType {
   FIXED
   PERCENTAGE
+}
+
+model AuthRateLimit {
+  key String @id
+  count Int
+  expiresAt DateTime
+  @@index([expiresAt])
 }
