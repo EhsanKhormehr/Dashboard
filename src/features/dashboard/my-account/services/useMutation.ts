@@ -8,7 +8,11 @@ export const useUpdateMyAccount = () => {
 
   return useMutation({
     mutationFn: updateMyAccount,
-    onSuccess: () => {
+    onSuccess: (user) => {
+      if (user.requiresLogin) {
+        window.location.replace("/login");
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ["me"] });
       toast.success("User updated successfully!");
     },
