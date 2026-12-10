@@ -57,7 +57,7 @@ export const getCategories = async () => {
 export const deleteCategory = async (id: string) => {
   return executeAction({
     actionFn: async () => {
-      await requireAdmin()
+      await requireAdmin();
       return await prisma.category.delete({
         where: {
           id: id,
@@ -70,7 +70,7 @@ export const deleteCategory = async (id: string) => {
 export const editCategory = async (id: string, data: CategoryFormValues) => {
   return executeAction({
     actionFn: async () => {
-      await requireAdmin()
+      await requireAdmin();
       return await prisma.category.update({
         where: {
           id,
@@ -96,6 +96,46 @@ export const editCategory = async (id: string, data: CategoryFormValues) => {
           },
         },
       });
+    },
+  });
+};
+
+export const getPaginatedCategories = async (page = 1) => {
+  return executeAction({
+    actionFn: async () => {
+      await requireAdmin();
+
+      const perPage = 12;
+
+      const totalCount = await prisma.category.count();
+
+      const totalPages = Math.ceil(totalCount / perPage);
+
+      const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
+
+      const skip = (currentPage - 1) * perPage;
+
+      const categories = await prisma.category.findMany({
+        skip,
+        take: perPage,
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        include: {
+          _count: {
+            select: {
+              attributes: true,
+              products: true,
+            },
+          },
+        },
+      });
+
+      return {
+        categories,
+        totalCount,
+        totalPages,
+        currentPage,
+        perPage,
+      };
     },
   });
 };

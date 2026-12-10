@@ -1,9 +1,9 @@
-"use client"
+"use client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createCategory, deleteCategory, editCategory } from "./actions";
 import { toast } from "sonner";
 import { CategoryFormValues } from "../types/schema";
-
+import { useRouter } from "next/navigation";
 type EditCategoryVariables = {
   id: string;
   data: CategoryFormValues;
@@ -23,11 +23,18 @@ export const useCreateCategory = () => {
 
 export const useDeleteCategory = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: (id: string) => deleteCategory(id),
+
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({
+        queryKey: ["categories"],
+      });
+
+      router.refresh();
+
       toast.success("Category deleted successfully!");
     },
   });

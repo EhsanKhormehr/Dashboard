@@ -13,6 +13,7 @@ type CategoriesRowProps = {
     createdAt: string | Date;
     _count: {
       attributes: number;
+      products: number;
     };
   };
 };
@@ -25,7 +26,7 @@ export default function CategoriesRow({ category }: CategoriesRowProps) {
       <TableCell>{category.name}</TableCell>
       <TableCell>{category.slug}</TableCell>
       <TableCell>{category._count.attributes}</TableCell>
-      <TableCell>8</TableCell>
+      <TableCell>{category._count.products}</TableCell>
       <TableCell>{new Date(category.createdAt).toLocaleDateString()}</TableCell>
       <TableCell>
         <Button

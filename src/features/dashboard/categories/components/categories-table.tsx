@@ -1,17 +1,32 @@
 "use client";
+
 import {
   Table,
   TableBody,
+  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import React from "react";
-import { useCategories } from "../services/useQueries";
+
+import type { CategoryGetPayload } from "../../../../../generated/prisma/models";
+
 import CategoriesRow from "./categories-row";
 
-export default function CategoriesTable() {
-  const { data } = useCategories();
+type CategoriesTableProps = {
+  categories: CategoryGetPayload<{
+    include: {
+      _count: {
+        select: {
+          attributes: true;
+          products: true;
+        };
+      };
+    };
+  }>[];
+};
+
+export default function CategoriesTable({ categories }: CategoriesTableProps) {
   return (
     <Table className="min-w-[900px]">
       <TableHeader>
@@ -25,10 +40,22 @@ export default function CategoriesTable() {
           <TableHead>Delete</TableHead>
         </TableRow>
       </TableHeader>
+
       <TableBody>
-        {data?.map((category) => (
+        {categories.map((category) => (
           <CategoriesRow key={category.id} category={category} />
         ))}
+
+        {categories.length === 0 && (
+          <TableRow>
+            <TableCell
+              colSpan={7}
+              className="text-center text-muted-foreground py-6"
+            >
+              No categories found.
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   );
