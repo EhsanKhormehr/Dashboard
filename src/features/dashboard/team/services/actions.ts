@@ -23,15 +23,34 @@ export const createTeamMember = async (data: NewTeamMemberFormValues) => {
   });
 };
 
-export const getAllTeamMembers = async () => {
+export const getPaginatedTeamMembers = async (page = 1) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
-      return prisma.team.findMany({
-        orderBy: {
-          createdAt: "desc",
-        },
+
+      const perPage = 12;
+
+      const totalCount = await prisma.team.count();
+
+      const totalPages = Math.ceil(totalCount / perPage);
+
+      const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
+
+      const skip = (currentPage - 1) * perPage;
+
+      const members = await prisma.team.findMany({
+        skip,
+        take: perPage,
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       });
+
+      return {
+        members,
+        totalCount,
+        totalPages,
+        currentPage,
+        perPage,
+      };
     },
   });
 };

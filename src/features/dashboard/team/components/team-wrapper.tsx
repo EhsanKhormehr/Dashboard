@@ -1,13 +1,16 @@
-"use client";
-import React from "react";
-import { useGetAllTeamMembers } from "../services/useQueries";
 import TeamCard from "./team-card";
+import type { TeamGetPayload } from "../../../../../generated/prisma/models";
 
-export default function TeamWrapper() {
-  const { data } = useGetAllTeamMembers();
+type TeamWrapperProps = {
+  members: TeamGetPayload<{}>[];
+};
+
+export default function TeamWrapper({
+  members,
+}: TeamWrapperProps) {
   return (
     <>
-      {data?.map((member) => (
+      {members.map((member) => (
         <TeamCard
           key={member.id}
           firstName={member.firstName}
@@ -17,6 +20,12 @@ export default function TeamWrapper() {
           imageUrl={member.imageUrl}
         />
       ))}
+
+      {members.length === 0 && (
+        <p className="col-span-full text-center text-muted-foreground py-6">
+          No team members found.
+        </p>
+      )}
     </>
   );
 }

@@ -1,15 +1,18 @@
 "use client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { useMutation } from "@tanstack/react-query";
 import { createTeamMember } from "./actions";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 export const useCreateTeamMember = () => {
-  const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: createTeamMember,
+
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["team"] });
+      router.refresh();
       toast.success("New Team Member Created Successfully!");
     },
   });

@@ -23,13 +23,16 @@ export default function TeamCard({
       style={{ backgroundImage: "url(/Pattern-bg.svg)" }}
     >
       <div className="rounded-full overflow-hidden">
-        {imageUrl !== null ? <Image
-          src={imageUrl!}
-          width={110}
-          height={110}
-          alt="team-member"
-        /> : <User className="size-[110px] bg-soft p-4"/>}
-        
+       {imageUrl ? (
+  <Image
+    src={imageUrl}
+    width={110}
+    height={110}
+    alt={`${firstName} ${lastName}`}
+  />
+) : (
+  <User className="size-[110px] bg-soft p-4" />
+)}
       </div>
       <div className="flex flex-col items-center mt-6">
         <span className="font-bold">
