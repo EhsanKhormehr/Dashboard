@@ -235,7 +235,7 @@ export const discountCodeSchema = z
 export type DiscountCodeFormValues = z.infer<typeof discountCodeSchema>;
 
 export const discountCodeDefaultValues: DiscountCodeFormValues = {
-  code:"",
+  code: "",
   name: "",
   discountType: "FIXED",
   percentage: undefined,
@@ -244,3 +244,9 @@ export const discountCodeDefaultValues: DiscountCodeFormValues = {
   endDate: undefined,
   usageLimit: 0,
 };
+
+export const stockSchema = z
+  .number()
+  .int("Stock must be an integer")
+  .min(0, "Stock cannot be negative")
+  .max(2147483647, "Stock is too large");

@@ -1,5 +1,3 @@
-"use client";
-import React from "react";
 import {
   Table,
   TableBody,
@@ -8,51 +6,49 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { SquarePen, Trash2 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { getFilteredProducts } from "../../products/services/actions";
-import ConfirmDialog from "@/components/common/confirm-dialog";
-import { useDeleteProduct } from "../../products/services/useMutation";
+import type { ProductGetPayload } from "../../../../../generated/prisma/models";
 import ProductStockRow from "./product-stock-row";
-import { useFilteredProducts } from "../../products/services/useQueries";
 
-type ProductsProps = {
-  searchParams: {
-    q?: string;
-    sortBy?: string;
-    category?: string;
-    page?: string;
-    limit?: string;
-    minPrice?: string;
-    maxPrice?: string;
-  };
+type ProductStockTableProps = {
+  products: ProductGetPayload<{ include: { category: true } }>[];
 };
 
-export default function ProductStockTable({ searchParams }: ProductsProps) {
-  const { data: filteredProducts } = useFilteredProducts(searchParams);
+export default function ProductStockTable({
+  products,
+}: ProductStockTableProps) {
   return (
-    <Table className="min-w-[1000px]">
+    <Table className="min-w-[760px]">
       <TableHeader>
         <TableRow>
           <TableHead>Image</TableHead>
           <TableHead>Product Name</TableHead>
           <TableHead>Category</TableHead>
           <TableHead>Price</TableHead>
-          <TableHead>Piece</TableHead>
-          <TableHead>Available Color</TableHead>
-          <TableHead>Action</TableHead>
+          <TableHead>Stock</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>Update Stock</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {filteredProducts?.products.map((product) => (
+        {products.length === 0 && (
+          <TableRow>
+            <TableCell
+              colSpan={7}
+              className="py-10 text-center text-muted-foreground"
+            >
+              No products found.
+            </TableCell>
+          </TableRow>
+        )}
+        {products.map((product) => (
           <ProductStockRow
+            key={`${product.id}-${product.stock}`}
             id={product.id}
-            category={product.category.name}
             name={product.name}
             price={product.price}
-            key={product.id}
+            category={product.category.name}
+            thumbnail={product.thumbnail}
+            stock={product.stock}
           />
         ))}
       </TableBody>

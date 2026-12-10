@@ -78,11 +78,11 @@ export const ROUTE_GROUPS: RouteGroup[] = [
         label: "Product Comments",
         icon: MessageSquareText,
       },
-      {
-        href: "/dashboard/favorites",
-        label: "Favorites",
-        icon: Heart,
-      },
+      // {
+      //   href: "/dashboard/favorites",
+      //   label: "Favorites",
+      //   icon: Heart,
+      // },
     ],
   },
 

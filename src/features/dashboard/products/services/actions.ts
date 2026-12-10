@@ -11,7 +11,7 @@ import { requireAdmin } from "@/features/auth/utils/requireAdmin";
 import { CommentStatus } from "../../../../../generated/prisma/enums";
 import { ProductCommentWhereInput } from "../../../../../generated/prisma/models";
 import getDiscountStatus from "@/lib/getDiscountStatus";
-
+import { LOW_STOCK_THRESHOLD } from "../../product-stock/lib/stock";
 type FilteredProductsParams = {
   search?: string;
   status?: string;
@@ -164,38 +164,51 @@ export const getFilteredProducts = async (params: FilteredProductsParams) => {
       await requireAdmin();
 
       const page = Math.max(1, parseInt(params.page || "1", 10) || 1);
+
       const perPage = Math.max(1, parseInt(params.perPage || "12", 10) || 12);
+
       const skip = (page - 1) * perPage;
 
       const where: Prisma.ProductWhereInput = {};
 
       if (params.search) {
-        where.name = { contains: params.search, mode: "insensitive" };
+        where.name = {
+          contains: params.search,
+          mode: "insensitive",
+        };
       }
 
       if (params.category && params.category !== "ALL") {
         where.categoryId = params.category;
       }
 
+      // Stock status
       if (params.status && params.status !== "ALL") {
         switch (params.status) {
           case "INSTOCK":
-            {
-              where.stock = {
-                gt: 0,
-              };
-            }
+            where.stock = { gt: 0 };
             break;
+
+          case "HEALTHY":
+            where.stock = {
+              gt: LOW_STOCK_THRESHOLD,
+            };
+            break;
+
+          case "LOWSTOCK":
+            where.stock = {
+              gt: 0,
+              lte: LOW_STOCK_THRESHOLD,
+            };
+            break;
+
           case "OUTOFSTOCK":
-            {
-              where.stock = {
-                equals: 0,
-              };
-            }
+            where.stock = { lte: 0 };
             break;
         }
       }
 
+      // Sorting
       const orderBy: Prisma.ProductOrderByWithRelationInput = {};
 
       if (params.sortBy && params.sortBy !== "DEFAULT") {
@@ -203,19 +216,29 @@ export const getFilteredProducts = async (params: FilteredProductsParams) => {
           case "PRICEASC":
             orderBy.price = "asc";
             break;
+
           case "PRICEDESC":
             orderBy.price = "desc";
             break;
+
+          case "STOCKASC":
+            orderBy.stock = "asc";
+            break;
+
+          case "STOCKDESC":
+            orderBy.stock = "desc";
+            break;
+
           case "NEWEST":
             orderBy.createdAt = "desc";
             break;
+
           case "OLDEST":
             orderBy.createdAt = "asc";
             break;
+
           default:
-            {
-              orderBy.createdAt = "desc";
-            }
+            orderBy.createdAt = "desc";
             break;
         }
       }
@@ -223,15 +246,17 @@ export const getFilteredProducts = async (params: FilteredProductsParams) => {
       const [products, totalCount] = await prisma.$transaction([
         prisma.product.findMany({
           where,
-          orderBy,
+          orderBy: orderBy.stock ? [orderBy, { id: "asc" }] : orderBy,
           skip,
           take: perPage,
           include: {
             category: true,
           },
         }),
+
         prisma.product.count({ where }),
       ]);
+
       return {
         products,
         totalCount,
@@ -323,6 +348,51 @@ export const getBrands = async () => {
           },
         },
       });
+    },
+  });
+};
+
+export const getPaginatedBrands = async (page = 1) => {
+  return executeAction({
+    actionFn: async () => {
+      await requireAdmin();
+
+      const perPage = 12;
+
+      const totalCount = await prisma.brand.count();
+
+      const totalPages = Math.ceil(totalCount / perPage);
+
+      const currentPage = Math.min(
+        Math.max(1, page),
+        Math.max(1, totalPages),
+      );
+
+      const skip = (currentPage - 1) * perPage;
+
+      const brands = await prisma.brand.findMany({
+        skip,
+        take: perPage,
+        orderBy: [
+          { createdAt: "desc" },
+          { id: "asc" },
+        ],
+        include: {
+          _count: {
+            select: {
+              products: true,
+            },
+          },
+        },
+      });
+
+      return {
+        brands,
+        totalCount,
+        totalPages,
+        currentPage,
+        perPage,
+      };
     },
   });
 };
