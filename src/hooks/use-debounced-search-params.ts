@@ -17,7 +17,9 @@ export const useDebouncedSearchParams = ({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [searchValue, setSearchValue] = useState(searchParams.get(key) ?? initValue);
+  const [searchValue, setSearchValue] = useState(
+    searchParams.get(key) ?? initValue,
+  );
   const debouncedSearch = useDebounce(searchValue, delay);
   useEffect(() => {
     const currentSearch = searchParams.get(key) ?? "";
@@ -29,8 +31,10 @@ export const useDebouncedSearchParams = ({
     } else {
       params.delete(key);
     }
-
-    router.replace(`${pathname}?${params}`);
+    params.delete("page");
+    router.replace(`${pathname}?${params}`, {
+      scroll: false,
+    });
   }, [debouncedSearch]);
   return [searchValue, setSearchValue] as const;
 };

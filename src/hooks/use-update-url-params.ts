@@ -23,12 +23,20 @@ export const useUpdateUrlParams = () => {
   const getParams = (key: string) => searchParams.getAll(key);
   const updateParam = ({ key, value, defaultValue }: UpdateParamProps) => {
     const params = new URLSearchParams(searchParams.toString());
+
     if (value === "" || value === "DEFAULT" || value === defaultValue) {
       params.delete(key);
     } else {
       params.set(key, String(value));
     }
-    router.replace(`${pathname}?${params.toString()}`);
+
+    if (key !== "page") {
+      params.delete("page");
+    }
+
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
   };
   const updatePriceParams = (min: number, max: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -70,6 +78,6 @@ export const useUpdateUrlParams = () => {
     updatePriceParams,
     updateMultipleParam,
     clearParams,
-    getParams
+    getParams,
   };
 };
