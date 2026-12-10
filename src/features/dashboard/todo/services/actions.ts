@@ -19,16 +19,34 @@ export const createTodo = async (data: CreateTodoInput) => {
   });
 };
 
-export const getAllTodos = async () => {
+export const getPaginatedTodos = async (page = 1) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
 
-      return prisma.todo.findMany({
-        orderBy: {
-          createdAt: "asc",
-        },
+      const perPage = 10;
+
+      const totalCount = await prisma.todo.count();
+
+      const totalPages = Math.ceil(totalCount / perPage);
+
+      const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
+
+      const skip = (currentPage - 1) * perPage;
+
+      const todos = await prisma.todo.findMany({
+        skip,
+        take: perPage,
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       });
+
+      return {
+        todos,
+        totalCount,
+        totalPages,
+        currentPage,
+        perPage,
+      };
     },
   });
 };

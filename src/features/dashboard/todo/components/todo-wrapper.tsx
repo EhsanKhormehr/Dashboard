@@ -1,15 +1,27 @@
-"use client";
-import React from "react";
 import TodoCard from "./todo-card";
-import { useGetTodos } from "../services/useQueries";
+import type { TodoGetPayload } from "../../../../../generated/prisma/models";
 
-export default function TodoWrapper() {
-  const { data } = useGetTodos();
+type TodoWrapperProps = {
+  todos: TodoGetPayload<{}>[];
+};
+
+export default function TodoWrapper({ todos }: TodoWrapperProps) {
   return (
     <div className="mt-6 grid gap-6">
-      {data?.map((todo) => (
-        <TodoCard key={todo.id} title={todo.title} id={todo.id} isFavorite={todo.isFavorite} />
+      {todos.map((todo) => (
+        <TodoCard
+          key={todo.id}
+          title={todo.title}
+          id={todo.id}
+          isFavorite={todo.isFavorite}
+        />
       ))}
+
+      {todos.length === 0 && (
+        <p className="text-center text-muted-foreground py-6">
+          No tasks found.
+        </p>
+      )}
     </div>
   );
 }
