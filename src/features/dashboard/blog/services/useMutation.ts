@@ -68,11 +68,17 @@ export const useUpdateBlog = () => {
 
 export const useCreateBlogTag = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: createBlogTag,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["blogtag"] });
+      queryClient.invalidateQueries({
+        queryKey: ["blogtag"],
+      });
+
+      router.refresh();
+
       toast.success("Tag created successfully!");
     },
   });
@@ -80,11 +86,17 @@ export const useCreateBlogTag = () => {
 
 export const useDeleteBlogTag = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: deleteBlogTag,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["blogtag"] });
+      queryClient.invalidateQueries({
+        queryKey: ["blogtag"],
+      });
+
+      router.refresh();
+
       toast.success("Tag deleted successfully");
     },
   });
@@ -92,11 +104,18 @@ export const useDeleteBlogTag = () => {
 
 export const useUpdateBlogTag = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: ({ id, data }: EditBlogTagVaribles) => updateBlogTag(id, data),
+
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["blogtag"] });
+      queryClient.invalidateQueries({
+        queryKey: ["blogtag"],
+      });
+
+      router.refresh();
+
       toast.success("Tag updated successfully!");
     },
   });

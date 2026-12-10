@@ -192,7 +192,7 @@ export const getBlogsComments = async (params: GetBlogsCommentsVaribles) => {
             },
           },
         }),
-        prisma.blogComment.count({where}),
+        prisma.blogComment.count({ where }),
       ]);
       return {
         comments,
@@ -247,6 +247,38 @@ export const getBlogTags = async () => {
       return prisma.blogTag.findMany({
         where: {},
       });
+    },
+  });
+};
+
+export const getPaginatedBlogTags = async (page = 1) => {
+  return executeAction({
+    actionFn: async () => {
+      await requireAdmin();
+
+      const perPage = 12;
+
+      const totalCount = await prisma.blogTag.count();
+
+      const totalPages = Math.ceil(totalCount / perPage);
+
+      const currentPage = Math.min(Math.max(1, page), Math.max(1, totalPages));
+
+      const skip = (currentPage - 1) * perPage;
+
+      const tags = await prisma.blogTag.findMany({
+        skip,
+        take: perPage,
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      });
+
+      return {
+        tags,
+        totalCount,
+        totalPages,
+        currentPage,
+        perPage,
+      };
     },
   });
 };

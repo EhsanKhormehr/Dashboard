@@ -1,4 +1,5 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -8,15 +9,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
 import Link from "next/link";
-import React from "react";
-import { useGetBlogTags } from "../services/useQueries";
 import ConfirmDialog from "@/components/common/confirm-dialog";
 import { useDeleteBlogTag } from "../services/useMutation";
 
-const BlogTagsTable = () => {
-  const { data: tags } = useGetBlogTags();
+import type { BlogTagGetPayload } from "../../../../../generated/prisma/models";
+
+type BlogTagsTableProps = {
+  tags: BlogTagGetPayload<{}>[];
+};
+
+const BlogTagsTable = ({ tags }: BlogTagsTableProps) => {
   const { mutate: deleteTag } = useDeleteBlogTag();
+
   return (
     <Table className="min-w-[900px]">
       <TableHeader>
@@ -30,28 +36,39 @@ const BlogTagsTable = () => {
           <TableHead>Delete</TableHead>
         </TableRow>
       </TableHeader>
+
       <TableBody>
-        {tags?.map((tag) => (
+        {tags.map((tag) => (
           <TableRow key={tag.id}>
             <TableCell>{tag.id}</TableCell>
             <TableCell>{tag.name}</TableCell>
             <TableCell>{tag.slug}</TableCell>
-            <TableCell>{new Date(tag.createdAt).toDateString()}</TableCell>
-            <TableCell>{new Date(tag.updatedAt).toDateString()}</TableCell>
+
+            <TableCell>
+              {new Date(tag.createdAt).toDateString()}
+            </TableCell>
+
+            <TableCell>
+              {new Date(tag.updatedAt).toDateString()}
+            </TableCell>
+
             <TableCell>
               <Button
-                variant={"outline"}
+                variant="outline"
                 className="cursor-pointer px-4 font-semibold"
                 asChild
               >
-                <Link href={`/dashboard/blog-tags/${tag.id}/edit`}>Edit</Link>
+                <Link href={`/dashboard/blog-tags/${tag.id}/edit`}>
+                  Edit
+                </Link>
               </Button>
             </TableCell>
+
             <TableCell>
               <ConfirmDialog
                 trigger={
                   <Button
-                    variant={"destructive"}
+                    variant="destructive"
                     className="cursor-pointer px-4 font-semibold"
                   >
                     Delete
@@ -67,6 +84,17 @@ const BlogTagsTable = () => {
             </TableCell>
           </TableRow>
         ))}
+
+        {tags.length === 0 && (
+          <TableRow>
+            <TableCell
+              colSpan={7}
+              className="text-center text-muted-foreground py-6"
+            >
+              No tags found.
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   );
