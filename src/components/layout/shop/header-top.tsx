@@ -31,7 +31,9 @@ const HeaderTop = ({ categories }: HeaderTopProps) => {
         />
       </div>
       <div className="flex items-center justify-between">
-        <Image src="/LogoLight.png" width={127} height={30} alt="logo" />
+        <Link href={"/"}>
+          <Image src="/LogoLight.png" width={127} height={30} alt="logo" />
+        </Link>
         <HeaderForm />
       </div>
       <div className="flex items-center">
