@@ -4,9 +4,9 @@ import TicketAdminDetailsWrapper from "@/features/dashboard/tickets/components/t
 import React from "react";
 
 type DashboardTicketDetailsPageProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 const DashboardTicketDetailsPage = async ({

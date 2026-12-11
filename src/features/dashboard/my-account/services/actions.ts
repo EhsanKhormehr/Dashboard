@@ -49,7 +49,10 @@ export const updateMyAccount = async (input: UpdateMyAccountData) => {
           throw new Error("Current password is incorrect.");
         }
 
-        if (newPassword && (await verifyPassword(newPassword, user.password))) {
+        if (
+          newPassword &&
+          (await verifyPassword(newPassword, user.password))
+        ) {
           throw new Error(
             "New password must be different from your current password.",
           );

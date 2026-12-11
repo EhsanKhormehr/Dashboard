@@ -17,7 +17,7 @@ import { useCreateMenu, useUpdateMenu } from "../services/useMutation";
 type MenuFormProps = {
   mode: "edit" | "create";
   initialData?: MenuFormValue;
-  menuId: string;
+  menuId?: string;
 };
 
 const MenuForm = ({ mode, initialData, menuId }: MenuFormProps) => {
@@ -51,6 +51,9 @@ const MenuForm = ({ mode, initialData, menuId }: MenuFormProps) => {
     }
 
     if (mode === "edit") {
+      if (!menuId) {
+        throw new Error("Menu ID is required in edit mode.");
+      }
       updateMenu({ id: menuId, data });
     }
   };

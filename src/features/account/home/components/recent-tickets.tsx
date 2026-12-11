@@ -11,25 +11,25 @@ const tickets: Ticket[] = [
     id: "TIC-2048",
     title: "Payment issue",
     description: "Waiting for reply",
-    status: "open",
+    status: "OPEN",
   },
   {
     id: "TIC-2047",
     title: "Delivery delay",
     description: "Last reply 2h ago",
-    status: "pending",
+    status: "PENDING",
   },
   {
     id: "TIC-2046",
     title: "Refund request",
     description: "Support answered your ticket",
-    status: "answered",
+    status: "ANSWERED",
   },
   {
     id: "TIC-2045",
     title: "Account issue",
     description: "Ticket has been closed",
-    status: "closed",
+    status: "CLOSED",
   },
 ];
 

@@ -31,5 +31,8 @@ export const useSubmitArticleComment = () => {
         "Comment submitted successfully. It will be displayed after approval by an administrator.",
       );
     },
+    onError: (error) => {
+      toast.error(error.message || "Unable to submit your comment.");
+    },
   });
 };

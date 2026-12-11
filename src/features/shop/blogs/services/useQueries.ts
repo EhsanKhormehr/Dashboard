@@ -12,6 +12,6 @@ export const useGetArticles = (params: GetArticlesVaribles) => {
 
   return useQuery({
     queryFn: () => getArticles(params),
-    queryKey: ["blog"],
+    queryKey: ["blog", params],
   });
 };

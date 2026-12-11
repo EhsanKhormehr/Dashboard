@@ -9,7 +9,9 @@ export default function MyAccountPage() {
 
       <Card className="shadow-card mt-6">
         <CardHeader className="flex items-center justify-between gap-2 space-y-0 py-0 sm:flex-row">
-          <CardTitle className="font-bold text-2xl">Account Settings</CardTitle>
+          <CardTitle className="font-bold text-2xl">
+            Account Settings
+          </CardTitle>
         </CardHeader>
 
         <CardContent className="px-3 pt-5 sm:px-6 sm:pt-6">

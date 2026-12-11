@@ -1,13 +1,14 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Send, Star } from "lucide-react";
 import React, { useState } from "react";
+import Link from "next/link";
 import { useCommentsContext } from "./comments-context";
 import { useSubmitArticleComment } from "@/features/shop/blogs/services/useMutation";
-import { submitProductReview } from "@/features/shop/products/services/actions";
 import { useSubmitProductReview } from "@/features/shop/products/services/useMutation";
 
 const ratingLabels = {
@@ -54,97 +55,126 @@ const CommentsForm = ({ userId, blogId, productId }: CommentsFormProps) => {
   const [commentValue, setCommentValue] = useState("");
   const { type } = useCommentsContext();
 
-  const { mutate: submitArticleComment } = useSubmitArticleComment();
-  const { mutate: submitProductReview } = useSubmitProductReview();
+  const {
+    mutate: submitArticleComment,
+    isPending: isSubmittingArticleComment,
+  } = useSubmitArticleComment();
+  const {
+    mutate: submitProductReview,
+    isPending: isSubmittingProductReview,
+  } = useSubmitProductReview();
 
-  const submitComment = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const isPending =
+    type === "blog"
+      ? isSubmittingArticleComment
+      : isSubmittingProductReview;
+
+  const submitComment = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const content = commentValue.trim();
+    if (!content || !userId || isPending) return;
+
     if (type === "blog") {
-      if (!userId) {
-        return <p>Please login first</p>;
-      }
-      submitArticleComment({
-        blogId,
-        userId: userId,
-        content: commentValue,
-      });
+      submitArticleComment(
+        { blogId, userId, content },
+        { onSuccess: () => setCommentValue("") },
+      );
+      return;
     }
-    if (type === "product") {
-      if (!userId) {
-        return <p>Please login first</p>;
-      }
-      submitProductReview({
-        productId,
-        content: commentValue,
-        rate: score,
-        userId,
-      });
-    }
+
+    submitProductReview(
+      { productId, content, rate: score, userId },
+      { onSuccess: () => setCommentValue("") },
+    );
   };
 
+  if (!userId) {
+    return (
+      <p className="mt-5 text-sm text-muted-foreground">
+        Please <Link href="/login" className="text-primary underline">sign in</Link> to leave a {type === "product" ? "review" : "comment"}.
+      </p>
+    );
+  }
+
   return (
-    <>
-      <form action="#" onSubmit={(event) => submitComment(event)}>
-        {type === "product" && (
-          <div className="border py-2 px-4 mt-5 rounded-lg bg-background flex items-center justify-between">
-            <div>
-              <span className="text-xs text-muted-foreground font-semibold">
-                Your Rating
-              </span>
-              <div className="flex items-center mt-1 gap-1">
-                {Array.from({ length: 5 }).map((i, index) => {
-                  const value = (index + 1) as RatingScore;
-                  const isActive = value <= score;
-
-                  return (
-                    <button
-                      onClick={() => setScore(value)}
-                      type="button"
-                      key={value}
-                    >
-                      <Star
-                        className={cn(
-                          " size-5 cursor-pointer",
-                          isActive
-                            ? "stroke-rating fill-rating"
-                            : "stroke-muted-foreground/20 fill-muted-foreground/20",
-                        )}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <span
-              className={`rounded-full text-sm font-semibold border px-3 py-1 ${ratingVariants[score].className}`}
-            >
-              {ratingLabels[score]}
+    <form onSubmit={submitComment}>
+      {type === "product" && (
+        <div className="border py-2 px-4 mt-5 rounded-lg bg-background flex items-center justify-between">
+          <div>
+            <span className="text-xs text-muted-foreground font-semibold">
+              Your Rating
             </span>
-          </div>
-        )}
+            <div className="flex items-center mt-1 gap-1">
+              {Array.from({ length: 5 }).map((_, index) => {
+                const value = (index + 1) as RatingScore;
+                const isActive = value <= score;
 
-        <div className="mt-5">
-          <FieldGroup>
-            <Field>
-              <Textarea
-                placeholder="Share your thoughts about this product..."
-                className="h-[200px] !bg-background"
-                onChange={(event) => setCommentValue(event.target.value)}
-                value={commentValue}
-              ></Textarea>
-            </Field>
-            <Field orientation={"horizontal"} className="flex justify-end">
-              <Button type="submit" className="cursor-pointer py-4.5 px-4">
-                <div className="flex items-center">
-                  <Send className="mr-1" />
-                  {type === "product" ? "Submit Review" : "Submit Comment"}
-                </div>
-              </Button>
-            </Field>
-          </FieldGroup>
+                return (
+                  <button
+                    onClick={() => setScore(value)}
+                    type="button"
+                    key={value}
+                    aria-label={`Rate ${value} out of 5`}
+                    aria-pressed={score === value}
+                  >
+                    <Star
+                      className={cn(
+                        "size-5 cursor-pointer",
+                        isActive
+                          ? "stroke-rating fill-rating"
+                          : "stroke-muted-foreground/20 fill-muted-foreground/20",
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <span
+            className={`rounded-full text-sm font-semibold border px-3 py-1 ${ratingVariants[score].className}`}
+          >
+            {ratingLabels[score]}
+          </span>
         </div>
-      </form>
-    </>
+      )}
+
+      <div className="mt-5">
+        <FieldGroup>
+          <Field>
+            <Textarea
+              placeholder={
+                type === "product"
+                  ? "Share your thoughts about this product..."
+                  : "Share your thoughts about this article..."
+              }
+              className="h-[200px] !bg-background"
+              onChange={(event) => setCommentValue(event.target.value)}
+              value={commentValue}
+              minLength={5}
+              maxLength={2000}
+              required
+              disabled={isPending}
+            />
+          </Field>
+          <Field orientation="horizontal" className="flex justify-end">
+            <Button
+              type="submit"
+              className="cursor-pointer py-4.5 px-4"
+              disabled={isPending || commentValue.trim().length < 5}
+            >
+              <div className="flex items-center">
+                <Send className="mr-1" />
+                {isPending
+                  ? "Submitting..."
+                  : type === "product"
+                    ? "Submit Review"
+                    : "Submit Comment"}
+              </div>
+            </Button>
+          </Field>
+        </FieldGroup>
+      </div>
+    </form>
   );
 };
 

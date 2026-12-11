@@ -23,6 +23,7 @@ import {
 import ErrorMessage from "@/components/common/error-message";
 import { useCreateTeamMember } from "../services/useMutation";
 import ControlledInput from "@/components/common/controlled-input";
+import normalizeImage from "@/lib/normalizeImage";
 
 export default function TeamForm() {
   const form = useForm<NewTeamMemberFormValues>({
@@ -59,10 +60,11 @@ export default function TeamForm() {
                   id="photo"
                   type="file"
                   className="hidden"
-                  onChange={(e) => {
-                    const fileUrl = e.target.files?.[0].name;
-                    if (!fileUrl) return;
-                    field.onChange(fileUrl);
+                  accept="image/*"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    field.onChange(normalizeImage(file.name));
                   }}
                 />
               )}

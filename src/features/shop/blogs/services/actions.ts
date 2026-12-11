@@ -1,142 +1,85 @@
 "use server";
-import { requireUser } from "@/features/auth/utils/requireUser";
 
+import { requireUser } from "@/features/auth/utils/requireUser";
 import { executeAction } from "@/lib/executeAction";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "../../../../../generated/prisma/client";
+import { z } from "zod";
+import type { Prisma } from "../../../../../generated/prisma/client";
 
-type GetProductsParams = {
+type GetArticlesParams = {
   search?: string;
   sortBy?: string;
-  category?: string[];
-  brand?: string[];
-  min?: string;
-  max?: string;
-  inStock?: string;
-  page?: string;
-  perPage?: string;
 };
 
-export const getProducts = async (params: GetProductsParams) => {
+const publicArticleWhere: Prisma.BlogWhereInput = {
+  status: "PUBLISHED",
+};
+
+export const getArticles = async (params: GetArticlesParams = {}) => {
   return executeAction({
     actionFn: async () => {
-      const where: Prisma.ProductWhereInput = {};
+      const where: Prisma.BlogWhereInput = { ...publicArticleWhere };
+      const search = params.search?.trim();
 
-      const page = Math.max(1, parseInt(params.page || "1", 10) || 1);
-      const perPage = Math.max(1, parseInt(params.perPage || "12", 10) || 12);
-      const skip = (page - 1) * perPage;
-      const isInStock = params.inStock === "true";
-      if (params.search) {
-        where.name = {
-          contains: params.search,
-          mode: "insensitive",
-        };
+      if (search) {
+        where.OR = [
+          { title: { contains: search, mode: "insensitive" } },
+          { description: { contains: search, mode: "insensitive" } },
+        ];
       }
-      if (params.category) {
-        where.category = {
-          slug: {
-            in: params.category,
-          },
-        };
-      }
-      if (params.brand) {
-        where.brand = {
-          slug: {
-            in: params.brand,
-          },
-        };
-      }
-      if (isInStock) {
-        where.stock = {
-          gt: 0,
-        };
-      }
-      if (params.min || params.max) {
-        where.price = {
-          ...(params.min && { gte: Number(params.min) }),
-          ...(params.max && { lte: Number(params.max) }),
-        };
-      }
-      const orderBy: Prisma.ProductOrderByWithRelationInput = {};
-      if (params.sortBy && params.sortBy !== "DEFAULT") {
-        switch (params.sortBy) {
-          case "NEWEST":
-            orderBy.createdAt = "desc";
-            break;
-          case "OLDEST":
-            orderBy.createdAt = "asc";
-            break;
-          case "PRICEHTL":
-            orderBy.price = "desc";
-            break;
-          case "PRICELTH":
-            orderBy.price = "asc";
-            break;
 
-          default:
-            orderBy.createdAt = "desc";
-            break;
-        }
-      }
-      const [products, totalCount, priceRange] = await Promise.all([
-        prisma.product.findMany({
-          where,
-          orderBy,
-          take: perPage,
-          skip,
-          include: {
-            category: {
-              select: {
-                name: true,
-                slug: true,
-              },
-            },
+      return prisma.blog.findMany({
+        where,
+        orderBy: {
+          createdAt: params.sortBy === "OLDEST" ? "asc" : "desc",
+        },
+        include: {
+          user: {
+            select: { userName: true },
           },
-        }),
-        prisma.product.count({ where }),
-        prisma.product.aggregate({
-          _min: {
-            price: true,
-          },
-          _max: {
-            price: true,
-          },
-        }),
-      ]);
-      return {
-        products,
-        totalCount,
-        skip,
-        perPage,
-        totalPages: Math.ceil(totalCount / perPage),
-        priceRange,
-      };
+        },
+      });
     },
   });
 };
 
-export const getProductBySlug = async (slug: string) => {
+export const getLatestArticles = async () => {
   return executeAction({
     actionFn: async () => {
-      return prisma.product.findUnique({
+      return prisma.blog.findMany({
+        where: publicArticleWhere,
+        orderBy: { createdAt: "desc" },
+        take: 4,
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          slug: true,
+          createdAt: true,
+          thumbnail: true,
+        },
+      });
+    },
+  });
+};
+
+export const getArticle = async (slug: string) => {
+  return executeAction({
+    actionFn: async () => {
+      return prisma.blog.findFirst({
         where: {
           slug,
+          status: "PUBLISHED",
         },
         include: {
-          category: {
+          user: {
+            select: { userName: true },
+          },
+          tags: {
             select: {
+              id: true,
               name: true,
               slug: true,
-            },
-          },
-          attributes: {
-            where: {},
-            include: {
-              attribute: {
-                select: {
-                  name: true,
-                },
-              },
             },
           },
         },
@@ -145,20 +88,20 @@ export const getProductBySlug = async (slug: string) => {
   });
 };
 
-export const getRelatedProducts = async (categoryId: string) => {
+export const getRelatedArticles = async (category: string, articleId: string) => {
   return executeAction({
     actionFn: async () => {
-      return await prisma.product.findMany({
+      return prisma.blog.findMany({
         where: {
-          categoryId,
+          ...publicArticleWhere,
+          category,
+          id: { not: articleId },
         },
+        orderBy: { createdAt: "desc" },
         take: 4,
         include: {
-          category: {
-            select: {
-              name: true,
-              slug: true,
-            },
+          user: {
+            select: { userName: true },
           },
         },
       });
@@ -166,96 +109,93 @@ export const getRelatedProducts = async (categoryId: string) => {
   });
 };
 
-export const getCategories = async () => {
+export const getArticlesByCategory = async (categorySlug: string) => {
   return executeAction({
     actionFn: async () => {
-      return await prisma.category.findMany({
-        where: {},
-        orderBy: {
-          createdAt: "desc",
+      return prisma.blog.findMany({
+        where: {
+          ...publicArticleWhere,
+          category: categorySlug,
+        },
+        orderBy: { createdAt: "desc" },
+        include: {
+          user: {
+            select: { userName: true },
+          },
         },
       });
     },
   });
 };
 
-export const getBrands = async () => {
+export const getArticlesByTag = async (tagSlug: string) => {
   return executeAction({
     actionFn: async () => {
-      return await prisma.brand.findMany({
-        where: {},
-        orderBy: {
-          createdAt: "desc",
+      return prisma.blog.findMany({
+        where: {
+          ...publicArticleWhere,
+          tags: {
+            some: { slug: tagSlug },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        include: {
+          user: {
+            select: { userName: true },
+          },
         },
       });
     },
   });
 };
 
-export const submitProductReview = async (
+export const getArticleComments = async (blogId: string) => {
+  return executeAction({
+    actionFn: async () => {
+      return prisma.blogComment.findMany({
+        where: {
+          blogId,
+          status: "APPROVED",
+        },
+        orderBy: { createdAt: "desc" },
+        include: {
+          user: {
+            select: { userName: true },
+          },
+        },
+      });
+    },
+  });
+};
+
+export const submitArticleComment = async (
   content: string,
-  productId: string,
+  blogId: string,
   _userId: string,
-  rate: number,
 ) => {
   return executeAction({
     actionFn: async () => {
       const currentUser = await requireUser();
-      return await prisma.productComment.create({
+      const validatedContent = z.string().trim().min(5).max(2000).parse(content);
+      const validatedBlogId = z.string().min(1).parse(blogId);
+
+      const article = await prisma.blog.findFirst({
+        where: {
+          id: validatedBlogId,
+          status: "PUBLISHED",
+        },
+        select: { id: true },
+      });
+
+      if (!article) {
+        throw new Error("Article not found.");
+      }
+
+      return prisma.blogComment.create({
         data: {
-          content,
+          content: validatedContent,
+          blogId: article.id,
           userId: currentUser.id,
-          productId,
-          rate,
-        },
-      });
-    },
-  });
-};
-
-export const getProductReviews = async (productId: string) => {
-  return executeAction({
-    actionFn: async () => {
-      return await prisma.productComment.findMany({
-        where: {
-          productId,
-          status: "APPROVED",
-        },
-        include: {
-          user: {
-            select: {
-              userName: true,
-            },
-          },
-        },
-      });
-    },
-  });
-};
-
-export const getAverageReviewsScore = async (productId: string) => {
-  return executeAction({
-    actionFn: async () => {
-      return await prisma.productComment.aggregate({
-        where: {
-          productId,
-          status: "APPROVED",
-        },
-        _avg: {
-          rate: true,
-        },
-      });
-    },
-  });
-};
-
-export const getProductReviewCount = async (productId: string) => {
-  return executeAction({
-    actionFn: async () => {
-      return await prisma.productComment.count({
-        where: {
-          productId,
-          status: "APPROVED",
         },
       });
     },

@@ -4,9 +4,9 @@ import { prisma } from "@/lib/prisma";
 import React from "react";
 
 type MenuEditProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 const MenuEdit = async ({ params }: MenuEditProps) => {

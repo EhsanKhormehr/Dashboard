@@ -1,4 +1,4 @@
-import { Prisma } from "../../../../../generated/prisma/client";
+import type { Prisma } from "../../../../../generated/prisma/client";
 import BlogComments from "./blog-comments";
 import BlogContent from "./blog-content";
 import BlogRelatedWrapper from "./blog-related-wrapper";
@@ -26,8 +26,8 @@ const BlogWrapper = ({ article }: BlogWrapperProps) => {
   return (
     <div className="flex flex-col gap-8">
       <BlogContent article={article} />
-      <BlogRelatedWrapper category={article.category} id={article.id}  />
-      <BlogComments userId={article.userId} blogId={article.id} />
+      <BlogRelatedWrapper category={article.category} id={article.id} />
+      <BlogComments blogId={article.id} />
     </div>
   );
 };

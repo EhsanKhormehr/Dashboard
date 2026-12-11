@@ -3,9 +3,9 @@ import { getTicketById } from "@/features/account/tickets/services/actions";
 import React from "react";
 
 type TicketDetailsPageProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 const TicketDetailsPage = async ({ params }: TicketDetailsPageProps) => {

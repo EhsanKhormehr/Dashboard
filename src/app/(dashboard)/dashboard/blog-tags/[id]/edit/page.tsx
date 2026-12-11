@@ -5,9 +5,9 @@ import { getBlogTag } from "@/features/dashboard/blog/services/actions";
 import React from "react";
 
 type BlogTagsEdit = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 const BlogTagsEdit = async ({ params }: BlogTagsEdit) => {

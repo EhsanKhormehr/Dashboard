@@ -1,3 +1,5 @@
+import type { TicketStatus } from "@/features/shared/tickets/types/types";
+
 export type ProductStatus =
   | "delivered"
   | "processing"
@@ -23,4 +25,11 @@ export type WishlistItem = {
   image: string;
   slug: string;
   stockStatus: StockStatus;
+};
+
+export type Ticket = {
+  id: string;
+  title: string;
+  description: string;
+  status: TicketStatus;
 };

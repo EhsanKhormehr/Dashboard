@@ -22,7 +22,7 @@ type ProductsFilteringProps = {
   isMobile?: boolean;
   categories: Category[];
   brands: Brand[];
-  pricRange: {
+  priceRange: {
     _min: {
       price: number | null;
     };
@@ -36,7 +36,7 @@ const ProductsFiltering = ({
   isMobile,
   categories,
   brands,
-  pricRange,
+  priceRange,
 }: ProductsFilteringProps) => {
   const {
     getParam,
@@ -51,16 +51,15 @@ const ProductsFiltering = ({
   const minParam = getParam("min");
   const maxParam = getParam("max");
   const minPrice = minParam !== null ? Number(minParam) : 0;
-  const maxPrice = maxParam !== null ? Number(maxParam) : pricRange._max.price;
+  const maxAvailablePrice = priceRange._max.price ?? 0;
+  const maxPrice = maxParam !== null ? Number(maxParam) : maxAvailablePrice;
 
   const [min, setMin] = useState<number>(minPrice ?? 0);
-  const [max, setMax] = useState<number | null>(
-    maxPrice ?? pricRange._max.price,
-  );
+  const [max, setMax] = useState<number>(maxPrice ?? maxAvailablePrice);
   useEffect(() => {
     setMin(minPrice ?? 0);
-    setMax(maxPrice ?? pricRange._max.price);
-  }, [minPrice, maxPrice]);
+    setMax(maxPrice ?? maxAvailablePrice);
+  }, [minPrice, maxPrice, maxAvailablePrice]);
   const isInStockParam = getParam("inStock");
   const isInStock = isInStockParam === "true";
   return (
@@ -123,36 +122,38 @@ const ProductsFiltering = ({
           </AccordionContent>
         </AccordionItem>
       </Accordion>
-      <Card className="mt-4 border rounded-lg pb-10">
-        <CardHeader>
-          <CardTitle>Price</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-3">
-            <div className="border rounded-md flex justify-between px-2 py-3 shadow-soft-card">
-              <span className="font-bold">Min</span>
-              <span>{min}</span>
+      {maxAvailablePrice > 0 && (
+        <Card className="mt-4 border rounded-lg pb-10">
+          <CardHeader>
+            <CardTitle>Price</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 gap-3">
+              <div className="border rounded-md flex justify-between px-2 py-3 shadow-soft-card">
+                <span className="font-bold">Min</span>
+                <span>{min}</span>
+              </div>
+              <div className="border rounded-md flex justify-between px-2 py-3 shadow-soft-card">
+                <span className="font-bold">Max</span>
+                <span>{max}</span>
+              </div>
             </div>
-            <div className="border rounded-md flex justify-between px-2 py-3 shadow-soft-card">
-              <span className="font-bold">Max</span>
-              <span>{max}</span>
-            </div>
-          </div>
-          <Slider
-            value={[min, max!]}
-            max={pricRange._max.price!}
-            step={1}
-            onValueChange={(value) => {
-              setMin(value[0]);
-              setMax(value[1]);
-            }}
-            onValueCommit={(value) => {
-              updatePriceParams(value[0], value[1]);
-            }}
-            className="mt-7"
-          />
-        </CardContent>
-      </Card>
+            <Slider
+              value={[min, max]}
+              max={maxAvailablePrice}
+              step={1}
+              onValueChange={(value) => {
+                setMin(value[0]);
+                setMax(value[1]);
+              }}
+              onValueCommit={(value) => {
+                updatePriceParams(value[0], value[1]);
+              }}
+              className="mt-7"
+            />
+          </CardContent>
+        </Card>
+      )}
       <ProductsSwitchButton idValue="discount" labelValue="Discount Only" />
       <ProductsSwitchButton
         idValue="isInStock"

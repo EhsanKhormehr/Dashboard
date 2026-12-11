@@ -1,6 +1,8 @@
 "use server";
 
 import { executeAction } from "@/lib/executeAction";
+import { requireUser } from "@/features/auth/utils/requireUser";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "../../../../../generated/prisma/client";
 
@@ -194,17 +196,35 @@ export const getBrands = async () => {
 export const submitProductReview = async (
   content: string,
   productId: string,
-  userId: string,
+  _userId: string,
   rate: number,
 ) => {
   return executeAction({
     actionFn: async () => {
-      return await prisma.productComment.create({
+      const currentUser = await requireUser();
+      const validated = z
+        .object({
+          content: z.string().trim().min(5).max(2000),
+          productId: z.string().min(1),
+          rate: z.number().int().min(1).max(5),
+        })
+        .parse({ content, productId, rate });
+
+      const product = await prisma.product.findUnique({
+        where: { id: validated.productId },
+        select: { id: true },
+      });
+
+      if (!product) {
+        throw new Error("Product not found.");
+      }
+
+      return prisma.productComment.create({
         data: {
-          content,
-          userId,
-          productId,
-          rate,
+          content: validated.content,
+          userId: currentUser.id,
+          productId: product.id,
+          rate: validated.rate,
         },
       });
     },
@@ -219,6 +239,7 @@ export const getProductReviews = async (productId: string) => {
           productId,
           status: "APPROVED",
         },
+        orderBy: { createdAt: "desc" },
         include: {
           user: {
             select: {

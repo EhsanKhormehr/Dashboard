@@ -40,9 +40,9 @@ export default function MyAccountForm() {
   const password = watch("password");
   const hasChanges = Boolean(
     userData?.user &&
-    (email.trim().toLowerCase() !== userData.user.email ||
-      userName.trim() !== userData.user.userName ||
-      password),
+      (email.trim().toLowerCase() !== userData.user.email ||
+        userName.trim() !== userData.user.userName ||
+        password),
   );
 
   useEffect(() => {
@@ -161,8 +161,8 @@ export default function MyAccountForm() {
                   disabled={isPending}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Use at least 15 characters. Bcrypt passwords are limited to 72
-                  UTF-8 bytes.
+                  Use at least 15 characters. Bcrypt passwords are limited to
+                  72 UTF-8 bytes.
                 </p>
               </div>
 

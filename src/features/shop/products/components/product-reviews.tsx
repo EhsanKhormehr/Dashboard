@@ -9,9 +9,7 @@ type ProductReviewsProps = {
 
 const ProductReviews = async ({ productId }: ProductReviewsProps) => {
   const currentUser = await getCurrentUser();
-  if (!currentUser) {
-    return;
-  }
+
   return (
     <div
       className="bg-surface p-5 col-span-12 lg:col-span-9 rounded-xl mt-2 shadow-soft-card"
@@ -28,7 +26,7 @@ const ProductReviews = async ({ productId }: ProductReviewsProps) => {
       <CommentsWrapper
         type="product"
         targetId={productId}
-        userId={currentUser.id}
+        userId={currentUser?.id ?? null}
       />
     </div>
   );

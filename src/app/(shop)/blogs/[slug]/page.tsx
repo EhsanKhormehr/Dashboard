@@ -8,9 +8,9 @@ import {
 import React from "react";
 
 type BlogPageProps = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
 const BlogPage = async ({ params }: BlogPageProps) => {

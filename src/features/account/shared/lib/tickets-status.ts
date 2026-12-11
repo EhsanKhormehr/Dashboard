@@ -1,4 +1,4 @@
-import { TicketStatus } from "../types/types";
+import type { TicketStatus } from "@/features/shared/tickets/types/types";
 
 export const ticketStatusVariants: Record<TicketStatus, string> = {
   OPEN: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",

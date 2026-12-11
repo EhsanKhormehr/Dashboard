@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 import React from "react";
-import { TicketMessage } from "../../../../../generated/prisma/browser";
+import type { Prisma } from "../../../../../generated/prisma/client";
+
+type TicketMessage = Prisma.TicketMessageGetPayload<{}>;
 
 type TicketDetailsMessageBoxProps = {
   message: TicketMessage;

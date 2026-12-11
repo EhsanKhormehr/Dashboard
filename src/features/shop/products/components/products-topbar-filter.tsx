@@ -27,12 +27,17 @@ type ProductsTopbarFilterProps = {
   categories: Category[];
   brands: Brand[];
   productCount: number;
+  priceRange: {
+    _min: { price: number | null };
+    _max: { price: number | null };
+  };
 };
 
 const ProductsTopbarFilter = ({
   categories,
   brands,
   productCount,
+  priceRange,
 }: ProductsTopbarFilterProps) => {
   const { getParam, updateParam } = useUpdateUrlParams();
   const search = getParam("search");
@@ -100,6 +105,7 @@ const ProductsTopbarFilter = ({
                 isMobile={true}
                 categories={categories}
                 brands={brands}
+                priceRange={priceRange}
               />
             </div>
           </SheetContent>

@@ -6,9 +6,9 @@ import { prisma } from "@/lib/prisma";
 import React from "react";
 
 type CategoryEditProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 export default async function CategoryEdit({ params }: CategoryEditProps) {

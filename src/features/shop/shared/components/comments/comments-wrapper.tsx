@@ -1,4 +1,3 @@
-import React from "react";
 import { Star } from "lucide-react";
 import CommentsBox from "./comments-box";
 import CommentsForm from "./comments-form";
@@ -20,9 +19,12 @@ const CommentsWrapper = async ({
   userId,
   targetId,
 }: CommentsWrapperProps) => {
-  const blogComments = await getArticleComments(targetId);
-  const productComments = await getProductReviews(targetId);
-  const productAvgScore = await getAverageReviewsScore(targetId);
+  const blogComments =
+    type === "blog" ? await getArticleComments(targetId) : [];
+  const productComments =
+    type === "product" ? await getProductReviews(targetId) : [];
+  const productAvgScore =
+    type === "product" ? await getAverageReviewsScore(targetId) : null;
 
   return (
     <CommentsProvider type={type}>
@@ -35,12 +37,10 @@ const CommentsWrapper = async ({
                 {type === "product" ? "Reviews" : "Comments"}
               </span>
               <span className="text-muted-foreground text-xs ml-1">
-                {type === "blog"
-                  ? `(${blogComments.length})`
-                  : `(${productComments.length})`}
+                ({type === "blog" ? blogComments.length : productComments.length})
               </span>
             </div>
-            {type === "product" && (
+            {type === "product" && productAvgScore && (
               <div className="flex items-center gap-1 rounded-full border border-yellow-400/50 dark:border-yellow-400/20 bg-yellow-400/10 px-3 py-1 text-xs font-semibold text-rating">
                 <Star className="size-3.5 fill-rating stroke-rating" />
                 {Math.round(productAvgScore._avg.rate ?? 0)} average

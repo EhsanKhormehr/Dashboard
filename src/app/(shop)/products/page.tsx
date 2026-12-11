@@ -48,15 +48,20 @@ const Products = async ({ searchParams }: ProductsProps) => {
       <MaxWidthWrapper className="grid gap-5 grid-cols-12 py-15">
         <div className="col-span-3 hidden lg:flex">
           <div className="bg-surface w-full rounded-2xl shadow-soft-card px-4 self-start py-7 sticky top-5">
-            <ProductsFiltering categories={categories} brands={brands} pricRange={products.priceRange}  />
+            <ProductsFiltering categories={categories} brands={brands} priceRange={products.priceRange}  />
           </div>
         </div>
         <div className="col-span-12 lg:col-span-9">
-          <ProductsTopbarFilter categories={categories} brands={brands} productCount={products.totalCount} />
+          <ProductsTopbarFilter
+            categories={categories}
+            brands={brands}
+            productCount={products.totalCount}
+            priceRange={products.priceRange}
+          />
           <ProductsWrapper products={products.products} />
           <Pagination
             baseHref="/products"
-            currentPage={1}
+            currentPage={Math.max(1, parseInt(urlParams.page || "1", 10) || 1)}
             pageSize={String(products.perPage)}
             totalItemsCount={products.totalCount}
           />
