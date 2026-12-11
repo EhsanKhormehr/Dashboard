@@ -57,13 +57,13 @@ const ProductRelated = ({ products }: ProductRelatedProps) => {
           autoplay
         >
           {products.map((product) => (
-            <SwiperSlide className="!h-auto flex" key={product.id}>
+            <SwiperSlide className="!h-auto flex">
               <ProductCard
                 category={product.category.name}
                 price={product.price}
                 image={product.thumbnail}
                 title={product.name}
-                categorySlug={product.category.name}
+                categorySlug={product.category.slug}
                 slug={product.slug}
                 // discount={product.discount}
                 // oldPrice={product.oldPrice}

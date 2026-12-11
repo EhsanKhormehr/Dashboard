@@ -1,13 +1,23 @@
 import Footer from "@/components/layout/shop/footer";
 import ShopTopBar from "@/components/layout/shop/shop-header";
+import { getCategories } from "@/features/shop/products/services/actions";
 import React from "react";
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+export const dynamic = "force-dynamic";
+
+const Layout = async ({ children }: { children: React.ReactNode }) => {
+  const categoryData = await getCategories();
+  const categories = categoryData.map(({ id, name, slug }) => ({
+    id,
+    name,
+    slug,
+  }));
+
   return (
     <div>
-      <ShopTopBar />
+      <ShopTopBar categories={categories} />
       {children}
-      <Footer />
+      <Footer categories={categories} />
     </div>
   );
 };

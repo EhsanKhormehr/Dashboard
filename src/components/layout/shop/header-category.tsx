@@ -15,27 +15,28 @@ type HeaderCategoryProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isHeader?: boolean;
+  categories: {
+    id: string;
+    name: string;
+    slug: string;
+  }[];
 };
 
 const HeaderCategory = ({
   open,
   onOpenChange,
   isHeader,
+  categories,
 }: HeaderCategoryProps) => {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
         <Button
-          asChild
           variant={isHeader ? "outline" : "ghost"}
-          className={`${isHeader && "size-[45px] rounded-full bg-surface cursor-pointer border-none shadow-sm lg:hidden"}`}
+          className={`${isHeader ? "size-[45px] rounded-full bg-surface cursor-pointer border-none shadow-sm lg:hidden" : "py-8"}`}
+          aria-label="Open product categories"
         >
-          <div className={`${!isHeader && "py-8"}`}>
-            <LayoutGrid
-              
-              className={`${isHeader ? "size-[26px]" : "size-[25px]"}`}
-            />
-          </div>
+          <LayoutGrid className={isHeader ? "size-[26px]" : "size-[25px]"} />
         </Button>
       </SheetTrigger>
       <SheetContent
@@ -43,44 +44,28 @@ const HeaderCategory = ({
         className="rounded-t-3xl mx-4 shadow-card !h-[72vh] bg-surface/90"
       >
         <SheetHeader className="border-b border-black/20">
-          <SheetTitle className="font-bold">Category</SheetTitle>
+          <SheetTitle className="font-bold">Categories</SheetTitle>
         </SheetHeader>
-        <ul>
-          <ScrollArea className="h-[61vh] px-4">
-            <li>
-              <Link
-                href={"/"}
-                className="my-2 rounded-sm px-3 py-3 font-semibold bg-surface border block"
-              >
-                Laptop
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={"/"}
-                className="my-2 rounded-sm px-3 py-3 font-semibold bg-surface border block"
-              >
-                Mobile
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={"/"}
-                className="my-2 rounded-sm px-3 py-3 font-semibold bg-surface border block"
-              >
-                Headphonesd
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={"/"}
-                className="my-2 rounded-sm px-3 py-3 font-semibold bg-surface border block"
-              >
-                Mouse
-              </Link>
-            </li>
-          </ScrollArea>
-        </ul>
+        <ScrollArea className="h-[61vh] px-4">
+          <ul>
+            {categories.map((category) => (
+              <li key={category.id}>
+                <Link
+                  href={`/products?category=${encodeURIComponent(category.slug)}`}
+                  onClick={() => onOpenChange(false)}
+                  className="my-2 rounded-sm px-3 py-3 font-semibold bg-surface border block"
+                >
+                  {category.name}
+                </Link>
+              </li>
+            ))}
+            {!categories.length && (
+              <li className="py-4 text-sm text-muted-foreground">
+                No categories available.
+              </li>
+            )}
+          </ul>
+        </ScrollArea>
       </SheetContent>
     </Sheet>
   );

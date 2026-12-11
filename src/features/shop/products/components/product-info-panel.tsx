@@ -56,7 +56,7 @@ const ProductInfoPanel = ({ commentCount }: ProductInfoPanelProps) => {
         <span>
           Category:
           <Link
-            href={`/products/category/${product.category.slug}`}
+            href={`/products?category=${encodeURIComponent(product.category.slug)}`}
             className="text-surface-foreground"
           >
             <span> {product.category.name}</span>

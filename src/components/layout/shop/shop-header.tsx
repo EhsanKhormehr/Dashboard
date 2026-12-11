@@ -3,12 +3,22 @@ import HeaderTop from "./header-top";
 import HeaderNav from "./header-nav";
 import MobileNav from "./mobile-nav";
 
-const ShopHeader = () => {
+type ShopCategory = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+type ShopHeaderProps = {
+  categories: ShopCategory[];
+};
+
+const ShopHeader = ({ categories }: ShopHeaderProps) => {
   return (
-    <div className="">
-      <HeaderTop />
-      <HeaderNav />
-      <MobileNav />
+    <div>
+      <HeaderTop categories={categories} />
+      <HeaderNav categories={categories} />
+      <MobileNav categories={categories} />
     </div>
   );
 };

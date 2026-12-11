@@ -3,54 +3,27 @@ import ShopTitle from "@/components/common/shop-title";
 import React from "react";
 import HomeFeaturedBrandsCard from "./home-featured-brands-card";
 
-export const featuredBrands = [
-  {
-    name: "Redragon",
-    image: "/redragon.svg",
-    href: "/products?brand=redragon",
-  },
-  {
-    name: "Samsung",
-    image: "/samsung.svg",
-    href: "/products?brand=samsung",
-  },
-  {
-    name: "NVIDIA",
-    image: "/nvidia.svg",
-    href: "/products?brand=nvidia",
-  },
-  {
-    name: "Razer",
-    image: "/razer.svg",
-    href: "/products?brand=razer",
-  },
-  {
-    name: "AMD",
-    image: "/amd.svg",
-    href: "/products?brand=amd",
-  },
-  {
-    name: "Intel",
-    image: "/intel.svg",
-    href: "/products?brand=intel",
-  },
-  {
-    name: "ROG",
-    image: "/rog.svg",
-    href: "/products?brand=rog",
-  },
-];
+type HomeFeaturedBrandsProps = {
+  brands: {
+    id: string;
+    name: string;
+    slug: string;
+    logo: string;
+  }[];
+};
 
-const HomeFeaturedBrands = () => {
+const HomeFeaturedBrands = ({ brands }: HomeFeaturedBrandsProps) => {
+  if (!brands.length) return null;
+
   return (
     <MaxWidthWrapper className="mt-15">
       <ShopTitle title="Featured Brands" />
       <div className="my-3 grid grid-cols-2 min-[380px]:grid-cols-3 min-[450px]:grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 lg:gap-12 gap-3">
-        {featuredBrands.map((brand) => (
+        {brands.map((brand) => (
           <HomeFeaturedBrandsCard
-            key={brand.name}
-            href={brand.href}
-            image={brand.image}
+            key={brand.id}
+            href={`/products?brand=${encodeURIComponent(brand.slug)}`}
+            image={brand.logo}
             name={brand.name}
           />
         ))}

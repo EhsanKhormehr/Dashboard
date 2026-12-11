@@ -1,4 +1,5 @@
 "use client";
+
 import MaxWidthWrapper from "@/components/common/max-width-wrapper";
 import ShopTitle from "@/components/common/shop-title";
 import React from "react";
@@ -9,85 +10,25 @@ import "swiper/css";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import type { HomeProduct } from "../services/actions";
 
-export const bestSellingProducts = [
-  {
-    id: 1,
-    title: "Apple iPhone 15 Pro Max 256GB Natural Titanium",
-    category: "Mobile",
-    image: "/iphone-14.png",
-    price: 1199,
-    oldPrice: 1299,
-    discount: 8,
-  },
-  {
-    id: 2,
-    title: "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
-    category: "Headset",
-    image: "/iphone-14.png",
-    price: 349,
-  },
-  {
-    id: 3,
-    title: "Samsung Odyssey G5 27 Inch QHD Gaming Monitor",
-    category: "Monitor",
-    image: "/iphone-14.png",
-    price: 260,
-    oldPrice: 330,
-    discount: 21,
-  },
-  {
-    id: 4,
-    title: "Logitech MX Master 3S Wireless Performance Mouse",
-    category: "Mouse",
-    image: "/iphone-14.png",
-    price: 89,
-  },
-  {
-    id: 5,
-    title: "ASUS ROG Strix G16 Gaming Laptop RTX 4060",
-    category: "Laptop",
-    image: "/iphone-14.png",
-    price: 1399,
-    oldPrice: 1549,
-    discount: 10,
-  },
-  {
-    id: 6,
-    title: "Corsair Vengeance RGB 32GB DDR5 6000MHz RAM",
-    category: "RAM",
-    image: "/iphone-14.png",
-    price: 115,
-  },
-  {
-    id: 7,
-    title: "Intel Core i7 14700K Desktop Processor",
-    category: "CPU",
-    image: "/iphone-14.png",
-    price: 385,
-    oldPrice: 450,
-    discount: 14,
-  },
-  {
-    id: 8,
-    title: "Apple MacBook Air 13 Inch M3 8GB 256GB",
-    category: "Laptop",
-    image: "/iphone-14.png",
-    price: 999,
-  },
-];
+type HomeBestProductsProps = {
+  products: HomeProduct[];
+};
 
-const HomeBestProducts = () => {
+const HomeBestProducts = ({ products }: HomeBestProductsProps) => {
+  if (!products.length) return null;
+
   return (
     <MaxWidthWrapper className="mt-15">
       <div className="flex items-center justify-between">
         <ShopTitle title="Best Sellers" />
         <Button
-          variant={"secondary"}
+          variant="secondary"
           className="py-4 text-primary flex items-center hover:bg-primary/15"
           asChild
         >
-          <Link href={"/"}>
+          <Link href="/products">
             View All
             <ArrowRight />
           </Link>
@@ -98,9 +39,10 @@ const HomeBestProducts = () => {
           className="discounted-slider !px-2"
           spaceBetween={24}
           slidesPerView={1}
-          loop={true}
+          loop={products.length > 4}
           autoplay={{
-            delay: 1700,
+            delay: 3000,
+            disableOnInteraction: false,
           }}
           modules={[Autoplay]}
           breakpoints={{
@@ -118,14 +60,14 @@ const HomeBestProducts = () => {
             },
           }}
         >
-          {bestSellingProducts.map((product) => (
-            <SwiperSlide className="!h-auto flex">
+          {products.map((product) => (
+            <SwiperSlide key={product.id} className="!h-auto flex">
               <ProductCard
-                title={product.title}
-                category={product.category}
-                discount={product.discount}
-                oldPrice={product.oldPrice}
-                image={product.image}
+                title={product.name}
+                category={product.category.name}
+                categorySlug={product.category.slug}
+                slug={product.slug}
+                image={product.thumbnail}
                 price={product.price}
               />
             </SwiperSlide>
