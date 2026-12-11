@@ -140,9 +140,10 @@ export default function AppSidebar() {
                           {group.items.map((item) => {
                             const ItemIcon = item.icon;
 
-                            const isActive =
-                              pathname === item.href ||
-                              pathname.startsWith(`${item.href}/`);
+                            const isActive = item.exact
+                              ? pathname === item.href
+                              : pathname === item.href ||
+                                pathname.startsWith(`${item.href}/`);
 
                             return (
                               <SidebarMenuSubItem key={item.href}>

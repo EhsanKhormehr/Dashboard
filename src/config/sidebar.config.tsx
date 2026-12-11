@@ -22,12 +22,15 @@ import {
   BadgeDollarSign,
   ListTodo,
   UsersRound,
+  Users,
+  UserPlus,
 } from "lucide-react";
 
 export type RouteItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  exact?: boolean;
 };
 
 export type RouteGroup = {
@@ -188,8 +191,20 @@ export const ROUTE_GROUPS: RouteGroup[] = [
   },
 
   {
-    href: "/dashboard/team",
     label: "Team",
     icon: UsersRound,
+    items: [
+      {
+        href: "/dashboard/team",
+        label: "All Team Members",
+        icon: Users,
+        exact: true,
+      },
+      {
+        href: "/dashboard/team/new-team-member",
+        label: "New Team Member",
+        icon: UserPlus,
+      },
+    ],
   },
 ];
