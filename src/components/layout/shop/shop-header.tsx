@@ -1,24 +1,24 @@
 import React from "react";
+import { connection } from "next/server";
 import HeaderTop from "./header-top";
 import HeaderNav from "./header-nav";
 import MobileNav from "./mobile-nav";
+import { getShopMenus } from "@/features/shop/shared/services/actions";
+import { getCategories } from "@/features/shop/products/services/actions";
 
-type ShopCategory = {
-  id: string;
-  name: string;
-  slug: string;
-};
+const ShopHeader = async () => {
+  await connection();
 
-type ShopHeaderProps = {
-  categories: ShopCategory[];
-};
+  const [categories, menus] = await Promise.all([
+    getCategories(),
+    getShopMenus(),
+  ]);
 
-const ShopHeader = ({ categories }: ShopHeaderProps) => {
   return (
     <div>
       <HeaderTop categories={categories} />
-      <HeaderNav categories={categories} />
-      <MobileNav categories={categories} />
+      <HeaderNav categories={categories} menus={menus} />
+      <MobileNav categories={categories} menus={menus} />
     </div>
   );
 };

@@ -1,20 +1,16 @@
 "use client";
-
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, UserRound } from "lucide-react";
+import { Moon, ShoppingBag, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import HeaderCategory from "./header-category";
 import HeaderForm from "./header-form";
 import { useMeQuery } from "@/features/auth/me/services/useQueries";
+import type { ShopCategory } from "@/types/shop";
 
 type HeaderTopProps = {
-  categories: {
-    id: string;
-    name: string;
-    slug: string;
-  }[];
+  categories: ShopCategory[];
 };
 
 const HeaderTop = ({ categories }: HeaderTopProps) => {
@@ -26,15 +22,15 @@ const HeaderTop = ({ categories }: HeaderTopProps) => {
     <div className="px-2 md:px-4 xl:px-14 py-4 flex items-center justify-between border-b bg-surface">
       <div className="lg:hidden">
         <HeaderCategory
+          categories={categories}
           open={open}
           onOpenChange={setOpen}
-          isHeader
-          categories={categories}
+          isHeader={true}
         />
       </div>
-      <div className="flex items-center justify-between gap-5 flex-1 lg:flex-none">
-        <Link href="/" aria-label="Go to homepage">
-          <Image src="/LogoLight.png" width={127} height={30} alt="DashStack" priority />
+      <div className="flex items-center justify-between">
+        <Link href={"/"}>
+          <Image src="/LogoLight.png" width={127} height={30} alt="logo" />
         </Link>
         <HeaderForm />
       </div>
@@ -44,7 +40,7 @@ const HeaderTop = ({ categories }: HeaderTopProps) => {
           asChild
           className="bg-surface hover:bg-primary hover:text-primary-foreground rounded-full size-[45px] hover:dark:bg-primary hover:dark:text-primary-foreground hover:border-none hidden lg:flex"
         >
-          <Link href="/cart" aria-label="Shopping cart">
+          <Link href="/cart">
             <ShoppingBag className="size-[26px]" />
           </Link>
         </Button>
@@ -54,9 +50,7 @@ const HeaderTop = ({ categories }: HeaderTopProps) => {
             asChild
             className="size-[45px] rounded-full bg-surface cursor-pointer border-none shadow-sm lg:hidden"
           >
-            <Link href="/cart" aria-label="Shopping cart">
-              <ShoppingBag className="size-[26px]" />
-            </Link>
+            <Moon className="size-[26px]" />
           </Button>
           <Link
             href={user ? "/account" : "/login"}
@@ -64,7 +58,7 @@ const HeaderTop = ({ categories }: HeaderTopProps) => {
           >
             <UserRound />
             <span className="text-sm font-semibold hidden lg:flex">
-              {user ? user.userName : "Login/Register"}
+              {user ? data?.user?.userName : "Login/Register"}
             </span>
           </Link>
         </div>

@@ -15,3 +15,7 @@ export type Menu = {
   updatedAt: string | Date;
   subMenus: SubMenu[];
 };
+
+export type ShopMenu = Pick<Menu, "id" | "href" | "name"> & {
+  subMenus: Pick<SubMenu, "id" | "href" | "name">[];
+};

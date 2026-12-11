@@ -8,14 +8,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import Link from "next/link";
-import { SubMenu } from "@/types/menu";
+import type { SubMenu } from "@/types/menu";
+import { getSubMenuHref } from "@/lib/menu";
 
-type SubMenuTable = {
+type SubMenuTableProps = {
   subMenus: SubMenu[];
   baseHref: string;
 };
 
-const SubMenuTable = ({ baseHref, subMenus }: SubMenuTable) => {
+const SubMenuTable = ({ baseHref, subMenus }: SubMenuTableProps) => {
   return (
     <Table className="min-w-[900px]">
       <TableHeader>
@@ -30,13 +31,7 @@ const SubMenuTable = ({ baseHref, subMenus }: SubMenuTable) => {
           <TableRow key={submenu.id}>
             <TableCell>{submenu.name}</TableCell>
             <TableCell>
-              <Link
-                href={
-                  submenu.href.startsWith("/")
-                    ? `${baseHref}/${submenu.href}`
-                    : `/${baseHref}/${submenu.href}`
-                }
-              >
+              <Link href={getSubMenuHref(baseHref, submenu.href)}>
                 {submenu.href}
               </Link>
             </TableCell>

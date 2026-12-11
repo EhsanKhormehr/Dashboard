@@ -31,8 +31,11 @@ export const getMenus = async () => {
     actionFn: async () => {
       await requireAdmin();
       return await prisma.menu.findMany({
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         include: {
-          subMenus: true,
+          subMenus: {
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          },
         },
       });
     },
