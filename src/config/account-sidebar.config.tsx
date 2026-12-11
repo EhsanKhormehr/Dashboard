@@ -24,5 +24,5 @@ export const accountMenuItems:AccountMenuItemValue[] = [
   { title: "Addresses", href: "/account/addresses", icon: MapPin },
   { title: "Profile", href: "/account/profile", icon: User },
   { title: "Tickets", href: "/account/tickets", icon: Ticket },
-  { title: "Settings", href: "/account/settings", icon: Settings },
+  // { title: "Settings", href: "/account/settings", icon: Settings },
 ];
