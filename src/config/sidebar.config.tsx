@@ -24,6 +24,7 @@ import {
   UsersRound,
   Users,
   UserPlus,
+  ShoppingBag,
 } from "lucide-react";
 
 export type RouteItem = {
@@ -170,6 +171,12 @@ export const ROUTE_GROUPS: RouteGroup[] = [
         icon: BadgePercent,
       },
     ],
+  },
+
+  {
+    href: "/dashboard/orders",
+    label: "Orders",
+    icon: ShoppingBag,
   },
 
   {
