@@ -1,4 +1,5 @@
 "use client";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateMyAccount } from "./actions";
 import { toast } from "sonner";
@@ -8,13 +9,23 @@ export const useUpdateMyAccount = () => {
 
   return useMutation({
     mutationFn: updateMyAccount,
-    onSuccess: (user) => {
-      if (user.requiresLogin) {
+    onSuccess: async (result) => {
+      if (!result.changed) {
+        toast.info("No changes to save.");
+        return;
+      }
+
+      if (result.requiresLogin) {
+        toast.success("Account updated. Please sign in again.");
         window.location.replace("/login");
         return;
       }
-      queryClient.invalidateQueries({ queryKey: ["me"] });
-      toast.success("User updated successfully!");
+
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      toast.success("Account updated successfully!");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Unable to update account.");
     },
   });
 };

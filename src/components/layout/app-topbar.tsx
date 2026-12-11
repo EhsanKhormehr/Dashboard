@@ -77,13 +77,13 @@ export default function AppTopBar() {
                   Manage Account
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              {/* <DropdownMenuSeparator />
               <DropdownMenuItem className="py-2 cursor-pointer" asChild>
                 <Link href={"/dashboard/change-password"}>
                   <KeyRound />
                   Change Password
                 </Link>
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
               <DropdownMenuSeparator />
 
               <DropdownMenuItem

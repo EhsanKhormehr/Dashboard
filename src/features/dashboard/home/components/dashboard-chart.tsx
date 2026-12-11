@@ -1,8 +1,11 @@
 "use client";
-import * as React from "react";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 import {
   ChartContainer,
   ChartLegend,
@@ -11,6 +14,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+
 import {
   Select,
   SelectContent,
@@ -19,58 +23,90 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export const description = "An interactive area chart";
+import {
+  getDashboardSales,
+  type DashboardSalesPeriod,
+  type DashboardSalesPoint,
+} from "../services/actions";
 
-const chartData = [
-  { month: "January", sales: 34000 },
-  { month: "February", sales: 20000 },
-  { month: "March", sales: 64000 },
-  { month: "April", sales: 78900 },
-  { month: "May", sales: 17000 },
-  { month: "June", sales: 23000 },
-  { month: "July", sales: 34000 },
-  { month: "August", sales: 64300 },
-  { month: "September", sales: 5000 },
-  { month: "October", sales: 30230 },
-  { month: "November", sales: 74830 },
-  { month: "December", sales: 38920 },
-];
+type DashboardChartProps = {
+  initialData: DashboardSalesPoint[];
+};
 
 const chartConfig = {
   sales: {
-    label: "Sales",
+    label: "Revenue",
     color: "#4379EE",
   },
 } satisfies ChartConfig;
 
-export default function DashboardChart() {
-  const [timeRange, setTimeRange] = React.useState("90d");
+const formatCurrency = (value: number) => {
+  return `$${value.toLocaleString("en-US")}`;
+};
+
+const formatAxisValue = (value: number) => {
+  if (value >= 1_000_000) {
+    return `$${(value / 1_000_000).toFixed(1)}m`;
+  }
+
+  if (value >= 1_000) {
+    return `$${(value / 1_000).toFixed(0)}k`;
+  }
+
+  return `$${value}`;
+};
+
+export default function DashboardChart({ initialData }: DashboardChartProps) {
+  const [chartData, setChartData] = useState(initialData);
+  const [period, setPeriod] = useState<DashboardSalesPeriod>("12m");
+
+  const [isPending, startTransition] = useTransition();
+
+  const handlePeriodChange = (value: string) => {
+    if (!["7d", "30d", "12m"].includes(value)) return;
+
+    const selectedPeriod = value as DashboardSalesPeriod;
+
+    setPeriod(selectedPeriod);
+
+    startTransition(async () => {
+      try {
+        const data = await getDashboardSales(selectedPeriod);
+        setChartData(data);
+      } catch {
+        toast.error("Unable to load sales data.");
+      }
+    });
+  };
 
   return (
     <Card className="shadow-card">
       <CardHeader className="flex items-center gap-2 space-y-0 py-5 sm:flex-row">
         <CardTitle className="font-bold text-2xl">Sales Details</CardTitle>
 
-        <Select>
-          <SelectTrigger
-            className="hidden w-[160px] rounded-lg sm:ml-auto sm:flex"
-            aria-label="Select a value"
-          >
-            <SelectValue placeholder="January" />
+        <Select
+          value={period}
+          onValueChange={handlePeriodChange}
+          disabled={isPending}
+        >
+          <SelectTrigger className="w-[170px] rounded-lg sm:ml-auto">
+            <SelectValue placeholder="Select period" />
           </SelectTrigger>
+
           <SelectContent className="rounded-xl">
-            {chartData.map((months) => (
-              <SelectItem value={months.month} key={months.month} className="rounded-lg">
-                {months.month}
-              </SelectItem>
-            ))}
+            <SelectItem value="7d">Last 7 Days</SelectItem>
+            <SelectItem value="30d">Last 30 Days</SelectItem>
+            <SelectItem value="12m">Last 12 Months</SelectItem>
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6 ">
+
+      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer
           config={chartConfig}
-          className="overflow-hidden h-[400px] w-full"
+          className={`h-[400px] w-full transition-opacity ${
+            isPending ? "opacity-50" : ""
+          }`}
         >
           <AreaChart data={chartData}>
             <defs>
@@ -79,7 +115,8 @@ export default function DashboardChart() {
                   offset="5%"
                   stopColor="var(--color-sales)"
                   stopOpacity={0.3}
-                />{" "}
+                />
+
                 <stop
                   offset="95%"
                   stopColor="var(--color-sales)"
@@ -87,23 +124,33 @@ export default function DashboardChart() {
                 />
               </linearGradient>
             </defs>
+
             <CartesianGrid vertical={false} />
+
             <XAxis
-              dataKey="month"
+              dataKey="label"
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              minTickGap={32}
+              minTickGap={25}
             />
+
             <YAxis
-              dataKey="sales"
-              domain={[0, 100000]}
+              domain={[0, "auto"]}
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              tickFormatter={(value) => `${(value / 1000).toFixed(0)}%`}
+              tickFormatter={formatAxisValue}
             />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+
+            <ChartTooltip
+              cursor={false}
+              content={
+                <ChartTooltipContent
+                  formatter={(value) => formatCurrency(Number(value))}
+                />
+              }
+            />
 
             <Area
               dataKey="sales"
@@ -112,6 +159,7 @@ export default function DashboardChart() {
               stroke="var(--color-sales)"
               strokeWidth={3}
             />
+
             <ChartLegend content={<ChartLegendContent />} />
           </AreaChart>
         </ChartContainer>

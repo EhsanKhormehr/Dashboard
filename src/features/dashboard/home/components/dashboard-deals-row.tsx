@@ -1,46 +1,83 @@
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { DashboardDeals } from "@/data/dashboard-deals-data";
-import Image from "next/image";
-import React from "react";
 
-type DashboardDealsRowProps = {
-  props: DashboardDeals;
+type DashboardOrderStatus =
+  | "PENDING"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED";
+
+export type DashboardOrderRow = {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  city: string;
+  province: string;
+  createdAt: Date;
+  totalAmount: number;
+  status: DashboardOrderStatus;
+  items: {
+    productName: string;
+    quantity: number;
+  }[];
 };
 
-const statusLabel = {
-  delivered: "Delivered",
-  pending: "Pending",
-  rejected: "Rejected",
-}
-
-const statusClassName = {
-  delivered: "bg-[#00B69B]",
-  pending: "bg-amber-400",
-  rejected: "bg-rose-500",
+const statusLabel: Record<DashboardOrderStatus, string> = {
+  PENDING: "Pending",
+  PROCESSING: "Processing",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
 };
 
-export default function DashboardDealsRow({ props }: DashboardDealsRowProps) {
+const statusClassName: Record<DashboardOrderStatus, string> = {
+  PENDING: "bg-amber-400 text-white",
+  PROCESSING: "bg-blue-500 text-white",
+  SHIPPED: "bg-violet-500 text-white",
+  DELIVERED: "bg-[#00B69B] text-white",
+  CANCELLED: "bg-rose-500 text-white",
+};
+
+export default function DashboardDealsRow({
+  props,
+}: {
+  props: DashboardOrderRow;
+}) {
+  const itemsCount = props.items.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
+
+  const location = [props.city, props.province].filter(Boolean).join(", ");
+
+  const formattedDate = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(props.createdAt);
+
   return (
-    <TableRow className="py-4">
-      <TableCell className="flex items-center py-3">
-        <Image
-          src={props.image}
-          width={36}
-          height={36}
-          alt="apple-watch"
-          className="mr-3"
-        />
-        {props.name}
+    <TableRow>
+      <TableCell className="py-3">
+        <div className="flex flex-col">
+          <span>{props.orderNumber}</span>
+          <span className="text-xs text-muted-foreground">
+            {props.customerName}
+          </span>
+        </div>
       </TableCell>
-      <TableCell>{props.location}</TableCell>
-      <TableCell>{props.date}</TableCell>
-      <TableCell>{props.piece}</TableCell>
-      <TableCell>${props.amount}</TableCell>
-      <TableCell>
-        <Badge className={`${statusClassName[props.status]} font-bold text-sm py-3`}>
-            {statusLabel[props.status]}
 
+      <TableCell>{location}</TableCell>
+
+      <TableCell>{formattedDate}</TableCell>
+
+      <TableCell>{itemsCount} items</TableCell>
+
+      <TableCell>${props.totalAmount.toLocaleString("en-US")}</TableCell>
+
+      <TableCell>
+        <Badge className={`${statusClassName[props.status]} font-bold`}>
+          {statusLabel[props.status]}
         </Badge>
       </TableCell>
     </TableRow>

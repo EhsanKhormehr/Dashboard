@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { Input } from "../ui/input";
-import { Button } from "../ui/button";
 import { Eye, EyeOff } from "lucide-react";
 
 type PasswordInputProps = React.ComponentProps<typeof Input>;
@@ -21,7 +20,15 @@ const PasswordInput = ({ className, ...props }: PasswordInputProps) => {
         type={show ? "text" : "password"}
       />
 
-      <button className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2" type="button" onClick={togglePasswordHandler}>
+      <button
+        type="button"
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        aria-controls={props.id}
+        disabled={props.disabled}
+        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+        onClick={togglePasswordHandler}
+      >
         {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
       </button>
     </div>

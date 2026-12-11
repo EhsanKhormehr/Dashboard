@@ -178,7 +178,7 @@ export default function AppSidebar() {
         "
       >
         <SidebarMenu>
-          <SidebarMenuItem>
+          {/* <SidebarMenuItem>
             <SidebarMenuButton
               asChild
               tooltip="Settings"
@@ -189,7 +189,7 @@ export default function AppSidebar() {
                 <span>Settings</span>
               </Link>
             </SidebarMenuButton>
-          </SidebarMenuItem>
+          </SidebarMenuItem> */}
 
           <SidebarMenuItem>
             <SidebarMenuButton
