@@ -1,23 +1,30 @@
 import ShopTitle from "@/components/common/shop-title";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import React from "react";
 import RecentOrderTable from "./recent-order-table";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import type { getAccountDashboardData } from "../services/actions";
 
-const RecentOrder = () => {
+type RecentOrders = Awaited<ReturnType<typeof getAccountDashboardData>>["recentOrders"];
+
+type RecentOrderProps = {
+  orders: RecentOrders;
+};
+
+const RecentOrder = ({ orders }: RecentOrderProps) => {
   return (
     <div className="bg-surface shadow-card rounded-2xl w-full mt-5 px-4 py-8">
       <div className="flex justify-between items-center">
-        <ShopTitle title="Recent Order" className="text-md" />
-         <Button asChild variant={"secondary"}>
-          <Link href={"/account/orders"}>
+        <ShopTitle title="Recent Orders" className="text-md" />
+        <Button asChild variant="secondary" size="icon" aria-label="View all orders">
+          <Link href="/account/orders">
             <ArrowRight />
           </Link>
         </Button>
       </div>
-      <div className="mt-5">
-        <RecentOrderTable />
+      <div className="mt-5 overflow-x-auto">
+        <RecentOrderTable orders={orders} />
       </div>
     </div>
   );

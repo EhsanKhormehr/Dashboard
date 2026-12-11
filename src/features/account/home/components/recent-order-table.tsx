@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -7,81 +8,64 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import Link from "next/link";
-import React from "react";
-import { ProductStatus } from "../../shared/types/types";
 import {
-  productStatusClassName,
-  productStatusLabel,
-} from "../../shared/lib/product-status";
-import { Badge } from "@/components/ui/badge";
+  formatAccountCurrency,
+  formatAccountDate,
+  orderStatusLabels,
+  orderStatusVariants,
+  paymentStatusLabels,
+  paymentStatusVariants,
+} from "@/features/account/shared/lib/order-status";
+import Link from "next/link";
+import type { getAccountDashboardData } from "../services/actions";
 
-type RecentOrder = {
-  id: string;
-  items: number;
-  date: string;
-  total: number;
-  status: ProductStatus;
+type RecentOrders = Awaited<ReturnType<typeof getAccountDashboardData>>["recentOrders"];
+
+type RecentOrderTableProps = {
+  orders: RecentOrders;
 };
 
-const recentOrders: RecentOrder[] = [
-  {
-    id: "ORD-1024",
-    items: 3,
-    date: "Jul 24, 2026",
-    total: 777,
-    status: "shipped",
-  },
-  {
-    id: "ORD-1025",
-    items: 1,
-    date: "Jul 22, 2026",
-    total: 249,
-    status: "delivered",
-  },
-  {
-    id: "ORD-1026",
-    items: 2,
-    date: "Jul 20, 2026",
-    total: 528,
-    status: "processing",
-  },
-  {
-    id: "ORD-1027",
-    items: 1,
-    date: "Jul 18, 2026",
-    total: 99,
-    status: "pending",
-  },
-];
+const RecentOrderTable = ({ orders }: RecentOrderTableProps) => {
+  if (orders.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        You haven&apos;t placed any orders yet.
+      </div>
+    );
+  }
 
-const RecentOrderTable = () => {
   return (
-    <Table className="min-w-[900px]">
+    <Table className="min-w-[700px]">
       <TableHeader>
         <TableRow>
-          <TableHead>Order Id</TableHead>
+          <TableHead>Order ID</TableHead>
           <TableHead>Items</TableHead>
           <TableHead>Date</TableHead>
           <TableHead>Total</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead>Payment</TableHead>
           <TableHead>Action</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {recentOrders.map((order) => (
+        {orders.map((order) => (
           <TableRow key={order.id}>
-            <TableCell>{order.id}</TableCell>
-            <TableCell>{order.items} items</TableCell>
-            <TableCell>{order.date}</TableCell>
-            <TableCell>${order.total}</TableCell>
+            <TableCell className="font-semibold">{order.orderNumber}</TableCell>
+            <TableCell>{order.itemCount} items</TableCell>
+            <TableCell>{formatAccountDate(order.createdAt)}</TableCell>
+            <TableCell>{formatAccountCurrency(order.totalAmount)}</TableCell>
             <TableCell>
-              <Badge className={productStatusClassName[order.status]}>
-                {productStatusLabel[order.status]}
+              <Badge className={orderStatusVariants[order.status]}>
+                {orderStatusLabels[order.status] ?? order.status}
               </Badge>
             </TableCell>
             <TableCell>
-              <Button asChild variant={"outline"}>
+              <Badge className={paymentStatusVariants[order.paymentStatus]}>
+                {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <Button asChild variant="outline" size="sm">
                 <Link href={`/account/orders/${order.id}`}>View</Link>
               </Button>
             </TableCell>
