@@ -8,40 +8,32 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  formatAccountCurrency,
+  formatAccountDate,
+  orderStatusLabels,
+  orderStatusVariants,
+  paymentStatusLabels,
+  paymentStatusVariants,
+} from "@/features/account/shared/lib/order-status";
 import Link from "next/link";
 import type { getOrders } from "../services/actions";
 
 type OrdersTableProps = {
-  orders: Awaited<ReturnType<typeof getOrders>>;
-};
-
-const statusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  PROCESSING: "Processing",
-  SHIPPED: "Shipped",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-};
-
-const statusClassName: Record<string, string> = {
-  PENDING: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  PROCESSING: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  SHIPPED: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
-  DELIVERED: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  CANCELLED: "bg-red-500/10 text-red-600 dark:text-red-400",
+  orders: Awaited<ReturnType<typeof getOrders>>["orders"];
 };
 
 const OrdersTable = ({ orders }: OrdersTableProps) => {
   if (orders.length === 0) {
     return (
       <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-        You haven't placed any orders yet.
+        No orders found. Your purchases will appear here.
       </div>
     );
   }
 
   return (
-    <Table className="min-w-[700px]">
+    <Table className="min-w-[850px]">
       <TableHeader>
         <TableRow>
           <TableHead>Order ID</TableHead>
@@ -49,6 +41,7 @@ const OrdersTable = ({ orders }: OrdersTableProps) => {
           <TableHead>Date</TableHead>
           <TableHead>Total</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead>Payment</TableHead>
           <TableHead>Action</TableHead>
         </TableRow>
       </TableHeader>
@@ -56,18 +49,21 @@ const OrdersTable = ({ orders }: OrdersTableProps) => {
         {orders.map((order) => (
           <TableRow key={order.id}>
             <TableCell className="font-semibold">{order.orderNumber}</TableCell>
-            <TableCell>{order._count.items} item(s)</TableCell>
+            <TableCell>{order.itemCount} item(s)</TableCell>
+            <TableCell>{formatAccountDate(order.createdAt)}</TableCell>
+            <TableCell>{formatAccountCurrency(order.totalAmount)}</TableCell>
             <TableCell>
-              {new Date(order.createdAt).toLocaleDateString("en-US")}
-            </TableCell>
-            <TableCell>${order.totalAmount.toLocaleString("en-US")}</TableCell>
-            <TableCell>
-              <Badge className={statusClassName[order.status]}>
-                {statusLabel[order.status] ?? order.status}
+              <Badge className={orderStatusVariants[order.status]}>
+                {orderStatusLabels[order.status] ?? order.status}
               </Badge>
             </TableCell>
             <TableCell>
-              <Button asChild variant="outline">
+              <Badge className={paymentStatusVariants[order.paymentStatus]}>
+                {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <Button asChild variant="outline" size="sm">
                 <Link href={`/account/orders/${order.id}`}>View</Link>
               </Button>
             </TableCell>

@@ -31,7 +31,6 @@ import {
 } from "../types/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ErrorMessage from "@/components/common/error-message";
-import { useMeQuery } from "@/features/auth/me/services/useQueries";
 import { useCreateAddress, useUpdateAddress } from "../services/useMutation";
 
 type AddressesFormProps = {
@@ -49,24 +48,34 @@ const AddressesForm = ({
     control,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<AddressFormValue>({
     resolver: zodResolver(addressSchema),
     defaultValues: initialData ?? addressFormDefaultValue,
     mode: "onChange",
   });
 
-  const { mutate: createAddress } = useCreateAddress();
-  const { mutate: updateAddress } = useUpdateAddress();
+  const { mutate: createAddress, isPending: isCreating } = useCreateAddress();
+  const { mutate: updateAddress, isPending: isUpdating } = useUpdateAddress();
+  const isPending = isCreating || isUpdating;
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const addressFormHandler = (data: AddressFormValue) => {
     if (mode === "create") {
-      createAddress(data);
-      setIsOpen(false);
+      createAddress(data, {
+        onSuccess: () => {
+          setIsOpen(false);
+          reset(addressFormDefaultValue);
+        },
+      });
+      return;
     }
-    if (mode === "edit") {
-      updateAddress({ id: addressId!, data });
-      setIsOpen(false);
+
+    if (mode === "edit" && addressId) {
+      updateAddress(
+        { id: addressId, data },
+        { onSuccess: () => setIsOpen(false) },
+      );
     }
   };
 
@@ -296,8 +305,8 @@ const AddressesForm = ({
                     Cancel
                   </Button>
                 </DialogClose>
-                <Button type="submit" className=" cursor-pointer py-4 px-3">
-                  Save Address
+                <Button type="submit" className="cursor-pointer py-4 px-3" disabled={isPending}>
+                  {isPending ? "Saving..." : "Save Address"}
                 </Button>
               </DialogFooter>
             </FieldSet>

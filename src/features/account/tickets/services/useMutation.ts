@@ -11,24 +11,26 @@ export const useCreateTicket = () => {
     mutationFn: createTicket,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
-      toast.success("Ticket send successfully!");
+      toast.success("Ticket created successfully!");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Could not create the ticket.");
     },
   });
 };
 
 export const useReplyTicket = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({
-      message,
-      ticketId,
-    }: {
-      message: string;
-      ticketId: string;
-    }) => replyTicket({ message, ticketId }),
+    mutationFn: ({ message, ticketId }: { message: string; ticketId: string }) =>
+      replyTicket({ message, ticketId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
-      toast.success("Ticket send successfully!");
+      toast.success("Reply sent successfully!");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Could not send your reply.");
     },
   });
 };

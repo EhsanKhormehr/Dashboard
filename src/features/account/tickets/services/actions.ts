@@ -1,22 +1,22 @@
 "use server";
 
-import { getCurrentUser } from "@/features/auth/utils/getCurrentUser";
-import { TicketFormValues } from "../types/schema";
 import { prisma } from "@/lib/prisma";
 import { executeAction } from "@/lib/executeAction";
+import { requireUser } from "@/features/auth/utils/requireUser";
+import { ticketSchema, type TicketFormValues } from "../types/schema";
+import { detailsTicketSchema } from "@/features/shared/tickets/types/schema";
 import {
   Prisma,
   TicketCategory,
   TicketStatus,
 } from "../../../../../generated/prisma/client";
-import { requireUser } from "@/features/auth/utils/requireUser";
 
 type ReplyTicketInput = {
   message: string;
   ticketId: string;
 };
 
-type getTicketsParams = {
+type GetTicketsParams = {
   search?: string;
   status?: TicketStatus | "DEFAULT";
   category?: TicketCategory | "DEFAULT";
@@ -24,70 +24,92 @@ type getTicketsParams = {
   page?: string;
 };
 
+const allowedPageSizes = [12, 24, 48];
+
 export const createTicket = async (data: TicketFormValues) => {
   return executeAction({
     actionFn: async () => {
       const currentUser = await requireUser();
+      const validatedData = ticketSchema.parse(data);
 
-      return await prisma.ticket.create({
+      return prisma.ticket.create({
         data: {
-          subject: data.subject,
-          category: data.category,
+          subject: validatedData.subject,
+          category: validatedData.category,
           userId: currentUser.id,
           messages: {
             create: {
-              message: data.message,
+              message: validatedData.message,
               userId: currentUser.id,
               isAdmin: false,
             },
           },
         },
         include: {
-          messages: true,
+          messages: {
+            orderBy: { createdAt: "asc" },
+          },
         },
       });
     },
   });
 };
 
-export const getTickets = async (params: getTicketsParams) => {
+export const getTickets = async (params: GetTicketsParams = {}) => {
   return executeAction({
     actionFn: async () => {
       const currentUser = await requireUser();
+      const parsedPerPage = Number.parseInt(params.perPage ?? "12", 10);
+      const perPage = allowedPageSizes.includes(parsedPerPage)
+        ? parsedPerPage
+        : 12;
+      const requestedPage = Math.max(
+        1,
+        Number.parseInt(params.page ?? "1", 10) || 1,
+      );
+      const search = params.search?.trim().slice(0, 100);
 
-      const page = Math.max(1, parseInt(params.page || "1", 10) || 1);
-      const perPage = Math.max(1, parseInt(params.perPage || "12", 10) || 12);
-      const skip = (page - 1) * perPage;
+      const where: Prisma.TicketWhereInput = {
+        userId: currentUser.id,
+      };
 
-      const where: Prisma.TicketWhereInput = { userId: currentUser.id };
-      if (params.category && params.category !== "DEFAULT") {
-        where.category = params.category;
+      if (
+        params.category &&
+        params.category !== "DEFAULT" &&
+        Object.values(TicketCategory).includes(params.category as TicketCategory)
+      ) {
+        where.category = params.category as TicketCategory;
       }
 
-      if (params.search) {
-        where.subject = { contains: params.search, mode: "insensitive" };
+      if (search) {
+        where.subject = { contains: search, mode: "insensitive" };
       }
 
-      if (params.status && params.status !== "DEFAULT") {
-        where.status = params.status;
+      if (
+        params.status &&
+        params.status !== "DEFAULT" &&
+        Object.values(TicketStatus).includes(params.status as TicketStatus)
+      ) {
+        where.status = params.status as TicketStatus;
       }
-      const [tickets, totalCount] = await Promise.all([
-        prisma.ticket.findMany({
-          where: where,
-          orderBy: {
-            updatedAt: "desc",
-          },
-          skip: skip,
-          take: perPage,
-        }),
-        prisma.ticket.count({ where }),
-      ]);
+
+      const totalCount = await prisma.ticket.count({ where });
+      const totalPages = Math.ceil(totalCount / perPage);
+      const page = totalPages > 0 ? Math.min(requestedPage, totalPages) : 1;
+
+      const tickets = await prisma.ticket.findMany({
+        where,
+        orderBy: { updatedAt: "desc" },
+        skip: (page - 1) * perPage,
+        take: perPage,
+      });
+
       return {
         tickets,
         totalCount,
         page,
         perPage,
-        totalPages: Math.ceil(totalCount / perPage),
+        totalPages,
       };
     },
   });
@@ -98,13 +120,15 @@ export const getTicketById = async (id: string) => {
     actionFn: async () => {
       const currentUser = await requireUser();
 
-      return await prisma.ticket.findFirst({
+      return prisma.ticket.findFirst({
         where: {
           id,
           userId: currentUser.id,
         },
         include: {
-          messages: true,
+          messages: {
+            orderBy: { createdAt: "asc" },
+          },
         },
       });
     },
@@ -115,6 +139,7 @@ export const replyTicket = async ({ message, ticketId }: ReplyTicketInput) => {
   return executeAction({
     actionFn: async () => {
       const currentUser = await requireUser();
+      const validatedMessage = detailsTicketSchema.parse({ message }).message;
 
       const ticket = await prisma.ticket.findFirst({
         where: {
@@ -134,10 +159,11 @@ export const replyTicket = async ({ message, ticketId }: ReplyTicketInput) => {
       if (ticket.status === "CLOSED") {
         throw new Error("This ticket is closed!");
       }
+
       const [newTicketMessage] = await prisma.$transaction([
         prisma.ticketMessage.create({
           data: {
-            message: message,
+            message: validatedMessage,
             ticketId: ticket.id,
             userId: currentUser.id,
             isAdmin: false,
@@ -148,11 +174,11 @@ export const replyTicket = async ({ message, ticketId }: ReplyTicketInput) => {
             id: ticket.id,
           },
           data: {
-            updatedAt: new Date(),
             status: "PENDING",
           },
         }),
       ]);
+
       return newTicketMessage;
     },
   });

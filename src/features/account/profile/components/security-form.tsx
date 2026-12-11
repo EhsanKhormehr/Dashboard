@@ -1,7 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Controller, useForm } from "react-hook-form";
 import React from "react";
 import {
@@ -11,7 +10,6 @@ import {
 } from "../types/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ErrorMessage from "@/components/common/error-message";
-import { Eye } from "lucide-react";
 import PasswordInput from "@/components/common/password-input";
 import { useUpdatePassword } from "../services/useMutation";
 
@@ -19,17 +17,21 @@ const SecurityForm = () => {
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<PasswordFormValue>({
     resolver: zodResolver(passwordSchema),
     defaultValues: passwordFormDefaultValue,
   });
-  const { mutate } = useUpdatePassword();
+  const { mutate, isPending } = useUpdatePassword();
   const passwordSubmitHandler = (data: PasswordFormValue) => {
-    mutate({
-      currentPassword: data.currentPassword,
-      newPassword: data.newPassword,
-    });
+    mutate(
+      {
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+      },
+      { onSuccess: () => reset(passwordFormDefaultValue) },
+    );
   };
 
   return (
@@ -95,8 +97,9 @@ const SecurityForm = () => {
           <Button
             className="py-4 w-full sm:w-auto cursor-pointer"
             type="submit"
+            disabled={isPending}
           >
-            Update Password
+            {isPending ? "Updating..." : "Update Password"}
           </Button>
         </Field>
       </FieldSet>

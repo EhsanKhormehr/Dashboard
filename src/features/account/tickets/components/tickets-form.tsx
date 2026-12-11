@@ -36,10 +36,14 @@ const TicketsForm = () => {
     formState: { errors },
     handleSubmit,
   } = form;
-  const { mutate } = useCreateTicket();
+  const { mutate, isPending } = useCreateTicket();
 
   const ticketSubmitHandler = (data: TicketFormValues) => {
-    mutate(data);
+    mutate(data, {
+      onSuccess: (ticket) => {
+        router.push(`/account/tickets/${ticket.id}`);
+      },
+    });
   };
 
   return (
@@ -107,8 +111,8 @@ const TicketsForm = () => {
             >
               Cancel
             </Button>
-            <Button className="py-4 cursor-pointer" type="submit">
-              Submit Ticket
+            <Button className="py-4 cursor-pointer" type="submit" disabled={isPending}>
+              {isPending ? "Submitting..." : "Submit Ticket"}
             </Button>
           </div>
         </FieldSet>

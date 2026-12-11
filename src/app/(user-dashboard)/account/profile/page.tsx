@@ -2,7 +2,7 @@ import ShopTitle from "@/components/common/shop-title";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ProfileForm from "@/features/account/profile/components/profile-form";
 import SecurityForm from "@/features/account/profile/components/security-form";
-import { getUserInfo, updatePassword } from "@/features/account/profile/services/actions";
+import { getUserInfo } from "@/features/account/profile/services/actions";
 import React from "react";
 
 const Profile = async () => {
@@ -34,7 +34,7 @@ const Profile = async () => {
           <div className="mt-5 rounded-sm p-4 border">
             <ShopTitle title="Profile Information" className="text-base" />
             <span className="text-xs text-muted-foreground block">
-              Update your personal details and profile picture.
+              Update your personal details.
             </span>
             <ProfileForm data={userObj} />
           </div>

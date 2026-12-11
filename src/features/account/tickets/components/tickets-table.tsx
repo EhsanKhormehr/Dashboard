@@ -23,7 +23,11 @@ type TicketsTableProps = {
 
 const TicketsTable = ({ tickets }: TicketsTableProps) => {
   if (tickets.length === 0) {
-    return <p>Ticket not found!</p>;
+    return (
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        No support tickets found.
+      </div>
+    );
   }
   return (
     <Table className="min-w-[900px]">

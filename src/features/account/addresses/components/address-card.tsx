@@ -16,8 +16,8 @@ type AddressCardProps = {
 };
 
 const AddressCard = ({ data }: AddressCardProps) => {
-  const { mutate: makeAddressDefault } = useMakeAddressDefault();
-  const { mutate: deleteAddress } = useDeleteAddress();
+  const { mutate: makeAddressDefault, isPending: isMakingDefault } = useMakeAddressDefault();
+  const { mutate: deleteAddress, isPending: isDeleting } = useDeleteAddress();
 
   const initialData:AddressFormValue = {
     province: data.province,
@@ -35,7 +35,7 @@ const AddressCard = ({ data }: AddressCardProps) => {
     <div className="shadow-soft-card rounded-xl bg-background">
       <div className="p-4">
         <div className="flex items-center justify-between">
-          <span className="font-bold">{data.addressLabel}</span>
+          <span className="font-bold">{data.addressLabel || "Saved Address"}</span>
           {data.isDefault === true && (
             <Badge className="text-xs font-semibold">
               Default
@@ -59,6 +59,7 @@ const AddressCard = ({ data }: AddressCardProps) => {
             variant={"outline"}
             className="mr-4"
             size={"sm"}
+            disabled={isMakingDefault}
             onClick={() => makeAddressDefault(data.id)}
           >
             Make Default
@@ -69,7 +70,7 @@ const AddressCard = ({ data }: AddressCardProps) => {
         
         <ConfirmDialog
           trigger={
-            <Button variant={"destructive"} size={"sm"}className="cursor-pointer">
+            <Button variant={"destructive"} size={"sm"} className="cursor-pointer" disabled={isDeleting}>
               Delete
             </Button>
           }

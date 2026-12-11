@@ -54,7 +54,7 @@ export const getAccountDashboardData = async () => {
         prisma.ticket.count({
           where: {
             ...userWhere,
-            status: { in: ["OPEN", "PENDING"] },
+            status: { not: "CLOSED" },
           },
         }),
         prisma.ticket.count({ where: userWhere }),

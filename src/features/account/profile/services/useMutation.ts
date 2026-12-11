@@ -1,4 +1,5 @@
 "use client";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updatePassword, updateUserInfo } from "./actions";
 import { toast } from "sonner";
@@ -8,25 +9,32 @@ type UpdatePasswordVariables = {
   newPassword: string;
 };
 
+const handleProfileError = (error: Error) => {
+  toast.error(error.message || "Something went wrong. Please try again.");
+};
+
 export const useUpdateUserInfo = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: updateUserInfo,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user"] });
-      toast.success("User info updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["me"] });
+      toast.success("User information updated successfully!");
     },
+    onError: handleProfileError,
   });
 };
 
 export const useUpdatePassword = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: ({ currentPassword, newPassword }: UpdatePasswordVariables) =>
       updatePassword(currentPassword, newPassword),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user"] });
       toast.success("Password updated successfully!");
     },
+    onError: handleProfileError,
   });
 };

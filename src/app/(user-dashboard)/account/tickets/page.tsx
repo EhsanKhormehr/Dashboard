@@ -50,7 +50,9 @@ const Tickets = async ({ searchParams }: TicketsProps) => {
       </div>
       <div className="mt-5">
         <TicketsFilter />
-        <TicketsTable tickets={tickets.tickets} />
+        <div className="overflow-x-auto">
+          <TicketsTable tickets={tickets.tickets} />
+        </div>
         {tickets.tickets.length > 0 && (
           <Pagination
             baseHref="/account/tickets"

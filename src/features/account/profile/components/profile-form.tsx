@@ -3,7 +3,6 @@ import React from "react";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Upload } from "lucide-react";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Controller, useForm } from "react-hook-form";
 import { ProfileFormValue, profileSchema } from "../types/schema";
@@ -25,10 +24,10 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
     resolver: zodResolver(profileSchema),
   });
 
-  const {mutate} = useUpdateUserInfo()
+  const { mutate, isPending } = useUpdateUserInfo();
 
-  const profileSubmitHandler = (data: ProfileFormValue) => {
-    mutate(data)
+  const profileSubmitHandler = (formData: ProfileFormValue) => {
+    mutate(formData);
   };
   return (
     <form onSubmit={handleSubmit(profileSubmitHandler)}>
@@ -36,15 +35,9 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
         <Avatar className="size-[72px]">
           <AvatarImage src={"/avatar-user.jpg"} alt="avatar"></AvatarImage>
         </Avatar>
-        <div className="mt-3">
-          <Input id="avatar" type="file" className="hidden" />
-          <Button type="button" variant={"secondary"} asChild>
-            <label htmlFor="avatar" className="cursor-pointer">
-              <Upload />
-              Upload Image
-            </label>
-          </Button>
-        </div>
+        <span className="mt-2 text-xs text-muted-foreground">
+          Profile photo is not available yet.
+        </span>
       </div>
       <FieldSet className="mt-5">
         <FieldGroup className="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -81,7 +74,7 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
               )}
             />
             {errors.lastName && (
-              <ErrorMessage text={errors.firstName?.message} />
+              <ErrorMessage text={errors.lastName.message} />
             )}
           </Field>
           <Field>
@@ -91,7 +84,8 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
               name="email"
               render={({ field }) => (
                 <Input
-                  type="text"
+                  type="email"
+                  autoComplete="email"
                   placeholder="Email"
                   className="bg-background"
                   {...field}
@@ -107,7 +101,8 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
               name="phoneNumber"
               render={({ field }) => (
                 <Input
-                  type="text"
+                  type="tel"
+                  autoComplete="tel"
                   placeholder="Phone Number"
                   className="bg-background"
                   {...field}
@@ -126,6 +121,7 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
               render={({ field }) => (
                 <Input
                   type="text"
+                  autoComplete="username"
                   placeholder="User Name"
                   className="bg-background"
                   {...field}
@@ -136,8 +132,8 @@ const ProfileForm = ({ data }: ProfileFormProps) => {
           </Field>
         </FieldGroup>
         <Field className="my-4" orientation={"horizontal"}>
-          <Button className="py-4 w-full sm:w-auto" type="submit">
-            Save Changes
+          <Button className="py-4 w-full sm:w-auto" type="submit" disabled={isPending}>
+            {isPending ? "Saving..." : "Save Changes"}
           </Button>
         </Field>
       </FieldSet>

@@ -1,6 +1,14 @@
 import ShopTitle from "@/components/common/shop-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  formatAccountCurrency,
+  formatAccountDate,
+  orderStatusLabels,
+  orderStatusVariants,
+  paymentStatusLabels,
+  paymentStatusVariants,
+} from "@/features/account/shared/lib/order-status";
 import type { getOrderById } from "../services/actions";
 import { ArrowLeft, MapPin, Package, ReceiptText } from "lucide-react";
 import Image from "next/image";
@@ -10,30 +18,24 @@ type OrderDetailsContentProps = {
   order: NonNullable<Awaited<ReturnType<typeof getOrderById>>>;
 };
 
-const statusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  PROCESSING: "Processing",
-  SHIPPED: "Shipped",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-};
-
-const statusClassName: Record<string, string> = {
-  PENDING: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  PROCESSING: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  SHIPPED: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
-  DELIVERED: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  CANCELLED: "bg-red-500/10 text-red-600 dark:text-red-400",
+const statusDescriptions: Record<string, string> = {
+  PENDING: "Your order has been received and is waiting to be processed.",
+  PROCESSING: "Your order is being prepared.",
+  SHIPPED: "Your order has been shipped.",
+  DELIVERED: "Your order has been delivered.",
+  CANCELLED: "This order has been cancelled.",
 };
 
 const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
+  const itemCount = order.items.reduce((total, item) => total + item.quantity, 0);
+
   return (
     <div className="mt-5 w-full rounded-2xl bg-surface px-4 pb-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b py-4">
         <div>
           <ShopTitle title="Order Details" className="text-base sm:text-xl" />
           <span className="text-xs text-muted-foreground">
-            Placed on {new Date(order.createdAt).toLocaleString("en-US")}
+            Placed on {formatAccountDate(order.createdAt)}
           </span>
           <div className="mt-1 text-sm font-bold text-muted-foreground">
             #{order.orderNumber}
@@ -55,20 +57,31 @@ const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
                 <Package className="size-5" />
                 <h2 className="font-bold">Order Status</h2>
               </div>
-              <Badge className={statusClassName[order.status]}>
-                {statusLabel[order.status] ?? order.status}
+              <Badge className={orderStatusVariants[order.status]}>
+                {orderStatusLabels[order.status] ?? order.status}
               </Badge>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
-              Your order has been saved successfully. We will update its status as it moves through fulfillment.
+              {statusDescriptions[order.status] ?? "Your order status is shown above."}
             </p>
+            {order.trackingCode && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+                <span className="text-xs text-muted-foreground">Tracking code</span>
+                <span className="font-mono text-sm font-semibold">{order.trackingCode}</span>
+              </div>
+            )}
+            {order.status === "SHIPPED" && !order.trackingCode && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Tracking details are not available yet.
+              </p>
+            )}
           </section>
 
           <section className="rounded-2xl bg-background p-4 shadow-soft-card">
             <div className="flex items-center justify-between">
               <ShopTitle isShape={false} title="Ordered Items" className="text-base" />
               <span className="text-xs text-muted-foreground">
-                {order.items.length} item(s)
+                {itemCount} item(s)
               </span>
             </div>
             <div className="mt-5 space-y-4">
@@ -97,11 +110,11 @@ const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
                   <div className="grid grid-cols-2 gap-4 border-t border-border pt-3 text-sm sm:border-t-0 sm:pt-0 sm:text-right">
                     <div>
                       <p className="text-xs text-muted-foreground">Each</p>
-                      <p className="mt-1 font-medium">${item.unitPrice.toLocaleString("en-US")}</p>
+                      <p className="mt-1 font-medium">{formatAccountCurrency(item.unitPrice)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Total</p>
-                      <p className="mt-1 font-semibold">${item.totalPrice.toLocaleString("en-US")}</p>
+                      <p className="mt-1 font-semibold">{formatAccountCurrency(item.totalPrice)}</p>
                     </div>
                   </div>
                 </div>
@@ -119,25 +132,35 @@ const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
             <div className="mt-5 space-y-3 border-b pb-3 text-sm">
               <div className="flex justify-between gap-3">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium">${order.subTotal.toLocaleString("en-US")}</span>
+                <span className="font-medium">{formatAccountCurrency(order.subTotal)}</span>
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-muted-foreground">Shipping</span>
-                <span className="font-medium">${order.shippingCost.toLocaleString("en-US")}</span>
+                <span className="font-medium">{formatAccountCurrency(order.shippingCost)}</span>
               </div>
             </div>
             <div className="mt-3 flex justify-between gap-3 font-bold">
               <span>Total</span>
-              <span>${order.totalAmount.toLocaleString("en-US")}</span>
+              <span>{formatAccountCurrency(order.totalAmount)}</span>
             </div>
             <div className="mt-5 flex justify-between gap-3 text-xs">
               <span className="text-muted-foreground">Payment Method</span>
-              <span className="font-medium">{order.paymentMethod === "ONLINE" ? "Online Payment" : "Cash on Delivery"}</span>
+              <span className="font-medium">
+                {order.paymentMethod === "ONLINE" ? "Online Payment" : "Cash on Delivery"}
+              </span>
             </div>
-            <div className="mt-2 flex justify-between gap-3 text-xs">
+            <div className="mt-2 flex items-center justify-between gap-3 text-xs">
               <span className="text-muted-foreground">Payment Status</span>
-              <span className="font-semibold text-emerald-600">{order.paymentStatus === "PAID" ? "Paid (Demo)" : order.paymentStatus}</span>
+              <Badge className={paymentStatusVariants[order.paymentStatus]}>
+                {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}
+              </Badge>
             </div>
+            {order.transactionId && (
+              <div className="mt-3 flex flex-col gap-1 border-t pt-3 text-xs">
+                <span className="text-muted-foreground">Transaction ID</span>
+                <span className="break-all font-mono">{order.transactionId}</span>
+              </div>
+            )}
           </section>
 
           <section className="rounded-2xl bg-background p-4 shadow-soft-card">
@@ -166,6 +189,16 @@ const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
                 <p className="mt-1">{order.postalCode}</p>
               </div>
             </div>
+          </section>
+
+          <section className="rounded-2xl bg-background p-4 shadow-soft-card">
+            <ShopTitle isShape={false} title="Need Help?" className="text-base" />
+            <p className="mt-3 text-sm text-muted-foreground">
+              If you have a question about this order, contact our support team.
+            </p>
+            <Button asChild size="sm" className="mt-3">
+              <Link href="/account/tickets/new">Open Support Ticket</Link>
+            </Button>
           </section>
         </div>
       </div>
