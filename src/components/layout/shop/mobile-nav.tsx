@@ -9,6 +9,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { getMenuHref, getSubMenuHref } from "@/lib/menu";
+import { useMeQuery } from "@/features/auth/me/services/useQueries";
+import { useGetCart } from "@/features/shop/cart/services/useQueries";
 import type { ShopMenu } from "@/types/menu";
 import type { ShopCategory } from "@/types/shop";
 import { Menu as MenuIcon, ShoppingBag, UserRound } from "lucide-react";
@@ -25,6 +27,8 @@ type MobileNavProps = {
 const MobileNav = ({ categories, menus }: MobileNavProps) => {
   const [open, setOpen] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(true);
+  const { data: me } = useMeQuery();
+  const { data: cart } = useGetCart(Boolean(me?.user));
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -125,8 +129,13 @@ const MobileNav = ({ categories, menus }: MobileNavProps) => {
         </Button>
 
         <Button asChild variant="ghost">
-          <Link href="/cart" className="py-8">
+          <Link href="/cart" className="relative py-8">
             <ShoppingBag className="size-[25px]" />
+            {Boolean(me?.user && cart?.itemCount) && (
+              <span className="absolute right-1 top-2 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-5 text-white">
+                {cart?.itemCount}
+              </span>
+            )}
           </Link>
         </Button>
       </div>

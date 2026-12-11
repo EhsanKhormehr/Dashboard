@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Field,
   FieldContent,
@@ -7,39 +9,48 @@ import {
 } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Truck } from "lucide-react";
-import React from "react";
+import type { DeliveryMethod } from "../types/constants";
 
-const CheckoutDelivery = () => {
+type CheckoutDeliveryProps = {
+  value: DeliveryMethod;
+  onChange: (value: DeliveryMethod) => void;
+};
+
+const CheckoutDelivery = ({ value, onChange }: CheckoutDeliveryProps) => {
   return (
-    <div className="mt-8 bg-surface rounded-xl shadow-card self-start">
-      <div className="px-4 py-3 border-b">
+    <div className="mt-8 self-start rounded-xl bg-surface shadow-card">
+      <div className="border-b px-4 py-3">
         <div className="flex items-center">
-          <Truck className="size-[20px]" />
-          <span className="font-bold ml-2">Delivery Method</span>
+          <Truck className="size-5" />
+          <span className="ml-2 font-bold">Delivery Method</span>
         </div>
       </div>
       <div className="p-4">
-        <RadioGroup defaultValue="standard" className="grid grid-cols-2">
+        <RadioGroup
+          value={value}
+          onValueChange={(nextValue) => onChange(nextValue as DeliveryMethod)}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        >
           <FieldLabel htmlFor="standard" className="cursor-pointer">
-            <Field orientation={"horizontal"}>
+            <Field orientation="horizontal">
               <FieldContent>
-                <FieldTitle className="font-bold">Standard Delivery</FieldTitle>
+                <FieldTitle className="font-bold">Standard Delivery · $10</FieldTitle>
                 <FieldDescription>
                   Delivery within 3 to 5 business days at an affordable rate.
                 </FieldDescription>
               </FieldContent>
-              <RadioGroupItem className="hidden" value="standard" id="standard" />
+              <RadioGroupItem className="hidden" value="STANDARD" id="standard" />
             </Field>
           </FieldLabel>
           <FieldLabel htmlFor="express" className="cursor-pointer">
-            <Field orientation={"horizontal"}>
+            <Field orientation="horizontal">
               <FieldContent>
-                <FieldTitle className="font-bold">Express Delivery</FieldTitle>
+                <FieldTitle className="font-bold">Express Delivery · $20</FieldTitle>
                 <FieldDescription>
                   Fast delivery within 1 to 2 business days.
                 </FieldDescription>
               </FieldContent>
-              <RadioGroupItem className="hidden" value="express" id="express" />
+              <RadioGroupItem className="hidden" value="EXPRESS" id="express" />
             </Field>
           </FieldLabel>
         </RadioGroup>

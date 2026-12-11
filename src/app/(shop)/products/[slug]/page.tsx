@@ -37,7 +37,7 @@ const Product = async ({ params }: ProductProps) => {
       {/* <ProductBreadcrumb /> */}
       <div className="grid grid-cols-12 mt-10 gap-5 relative">
         <ProductInfoWrapper commentCount={commentCount} />
-        <ProductPurchasePanel price={product.price} stock={product.stock} />
+        <ProductPurchasePanel productId={product.id} price={product.price} stock={product.stock} />
         <ProductSectionsNav />
         <ProductSpecifications attributes={product.attributes} />
         <ProductExpertReview content={product.content} />

@@ -8,8 +8,14 @@ export const useLogin = () =>
     mutationFn: (values: LoginFormValues) =>
       authFetch<AuthResponse>("/api/auth/login", values),
     onSuccess: (data) => {
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+      const safeCallbackUrl =
+        callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+          ? callbackUrl
+          : null;
+
       window.location.replace(
-        data.user.role === "ADMIN" ? "/dashboard" : "/account",
+        safeCallbackUrl ?? (data.user.role === "ADMIN" ? "/dashboard" : "/account"),
       );
     },
   });

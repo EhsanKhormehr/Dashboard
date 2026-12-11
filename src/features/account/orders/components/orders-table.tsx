@@ -6,58 +6,42 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import React from "react";
-import { ProductStatus } from "../../shared/types/types";
 import { Badge } from "@/components/ui/badge";
-import {
-  productStatusClassName,
-  productStatusLabel,
-} from "../../shared/lib/product-status";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import type { getOrders } from "../services/actions";
 
-type Orders = {
-  id: string;
-  items: number;
-  date: string;
-  total: number;
-  status: ProductStatus;
+type OrdersTableProps = {
+  orders: Awaited<ReturnType<typeof getOrders>>;
 };
 
-const orders: Orders[] = [
-  {
-    id: "ORD-1024",
-    items: 3,
-    date: "Jul 24, 2026",
-    total: 777,
-    status: "shipped",
-  },
-  {
-    id: "ORD-1025",
-    items: 1,
-    date: "Jul 22, 2026",
-    total: 249,
-    status: "delivered",
-  },
-  {
-    id: "ORD-1026",
-    items: 2,
-    date: "Jul 20, 2026",
-    total: 528,
-    status: "processing",
-  },
-  {
-    id: "ORD-1027",
-    items: 1,
-    date: "Jul 18, 2026",
-    total: 99,
-    status: "pending",
-  },
-];
+const statusLabel: Record<string, string> = {
+  PENDING: "Pending",
+  PROCESSING: "Processing",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+};
 
-const OrdersTable = () => {
+const statusClassName: Record<string, string> = {
+  PENDING: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  PROCESSING: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  SHIPPED: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+  DELIVERED: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  CANCELLED: "bg-red-500/10 text-red-600 dark:text-red-400",
+};
+
+const OrdersTable = ({ orders }: OrdersTableProps) => {
+  if (orders.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        You haven't placed any orders yet.
+      </div>
+    );
+  }
+
   return (
-    <Table className="min-w-[900px]">
+    <Table className="min-w-[700px]">
       <TableHeader>
         <TableRow>
           <TableHead>Order ID</TableHead>
@@ -71,17 +55,19 @@ const OrdersTable = () => {
       <TableBody>
         {orders.map((order) => (
           <TableRow key={order.id}>
-            <TableCell>{order.id}</TableCell>
-            <TableCell>{order.items} items</TableCell>
-            <TableCell>{order.date}</TableCell>
-            <TableCell>${order.total}</TableCell>
+            <TableCell className="font-semibold">{order.orderNumber}</TableCell>
+            <TableCell>{order._count.items} item(s)</TableCell>
             <TableCell>
-              <Badge className={productStatusClassName[order.status]}>
-                {productStatusLabel[order.status]}
+              {new Date(order.createdAt).toLocaleDateString("en-US")}
+            </TableCell>
+            <TableCell>${order.totalAmount.toLocaleString("en-US")}</TableCell>
+            <TableCell>
+              <Badge className={statusClassName[order.status]}>
+                {statusLabel[order.status] ?? order.status}
               </Badge>
             </TableCell>
             <TableCell>
-              <Button asChild variant={"outline"}>
+              <Button asChild variant="outline">
                 <Link href={`/account/orders/${order.id}`}>View</Link>
               </Button>
             </TableCell>

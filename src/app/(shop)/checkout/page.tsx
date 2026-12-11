@@ -1,25 +1,12 @@
-import MaxWidthWrapper from "@/components/common/max-width-wrapper";
-import CheckoutAddresses from "@/features/shop/checkout/components/checkout-addresses";
-import CheckoutDelivery from "@/features/shop/checkout/components/checkout-delivery";
-import CheckoutDiscount from "@/features/shop/checkout/components/checkout-discount";
-import CheckoutPayment from "@/features/shop/checkout/components/checkout-payment";
-import OrderSummery from "@/features/shop/shared/components/order-summery";
-import React from "react";
+import { getCurrentUser } from "@/features/auth/utils/getCurrentUser";
+import CheckoutWrapper from "@/features/shop/checkout/components/checkout-wrapper";
+import { redirect } from "next/navigation";
 
-const Checkout = () => {
-  return (
-    <MaxWidthWrapper className="grid grid-cols-12 gap-y-8 lg:gap-8 my-15">
-      <div className="col-span-12 lg:col-span-8 ">
-        <CheckoutAddresses />
-        <CheckoutDelivery />
-        <CheckoutPayment />
-      </div>
-      <div className="col-span-12 lg:col-span-4 ">
-        <OrderSummery isCart={false} />
-        <CheckoutDiscount/>
-      </div>
-    </MaxWidthWrapper>
-  );
+const Checkout = async () => {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) redirect("/login?callbackUrl=%2Fcheckout");
+
+  return <CheckoutWrapper />;
 };
 
 export default Checkout;

@@ -1,65 +1,88 @@
 "use client";
+
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Minus, Plus } from "lucide-react";
+import type { CartItemData } from "../services/actions";
+import { useRemoveCartItem, useUpdateCartItemQuantity } from "../services/useMutation";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState } from "react";
 
-const CartItem = () => {
-  const [value, setValue] = useState(1);
+ type CartItemProps = {
+  item: CartItemData;
+};
+
+const CartItem = ({ item }: CartItemProps) => {
+  const { mutate: updateQuantity, isPending: isUpdating } = useUpdateCartItemQuantity();
+  const { mutate: removeItem, isPending: isRemoving } = useRemoveCartItem();
+
+  const decreaseQuantity = () => {
+    if (item.quantity <= 1) return;
+    updateQuantity({ cartItemId: item.id, quantity: item.quantity - 1 });
+  };
+
+  const increaseQuantity = () => {
+    if (item.quantity >= item.product.stock) return;
+    updateQuantity({ cartItemId: item.id, quantity: item.quantity + 1 });
+  };
+
   return (
-    <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center last:border-0 border-b p-4">
-      <div className="flex lg:justify-between">
-        <Link href={"/"} className="bg-background p-3 rounded-xl flex items-center justify-center shrink-0">
+    <div className="flex flex-col gap-4 border-b p-4 last:border-0 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 items-center">
+        <Link
+          href={`/products/${item.product.slug}`}
+          className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-background p-2"
+        >
           <Image
-            src={"/shop/iphone-14.png"}
-            width={50}
-            height={50}
-            alt="iphone"
+            src={item.product.thumbnail || "/iphone-14.png"}
+            width={64}
+            height={64}
+            alt={item.product.name}
+            className="h-full w-full object-contain"
           />
         </Link>
-        <div className="ml-4 flex flex-col justify-around items-start">
-          <span className="font-semibold text-xs md:text-sm">Iphone 14 Pro Max Iphone 14 Pro Max Iphone 14 Pro Max Iphone 14 Pro Max Iphone 14 Pro Max Iphone 14 Pro Max</span>
-          <Button
-            variant={"destructive"}
-            size={"sm"}
-            className="cursor-pointer mt-2"
+
+        <div className="ml-4 flex min-w-0 flex-col items-start">
+          <Link
+            href={`/products/${item.product.slug}`}
+            className="line-clamp-2 text-sm font-semibold hover:text-primary"
           >
+            {item.product.name}
+          </Link>
+          <Button
+            variant="destructive"
+            size="sm"
+            className="mt-2 cursor-pointer"
+            disabled={isRemoving}
+            onClick={() => removeItem(item.id)}
+          >
+            <Trash2 className="size-3.5" />
             Remove
           </Button>
         </div>
       </div>
-      <div className="flex lg:flex-col justify-between items-center mt-5 lg:mt-0">
-        <span className="text-sm font-bold">$1,300</span>
-        <div className="flex justify-around h-9 items-center rounded-full bg-background p-1 lg:mt-3">
+
+      <div className="flex items-center justify-between gap-5 lg:flex-col lg:items-end">
+        <span className="text-sm font-bold">
+          ${item.totalPrice.toLocaleString("en-US")}
+        </span>
+        <div className="flex h-9 items-center justify-center gap-2 rounded-full bg-background p-1">
           <Button
-            variant={"ghost"}
-            className="flex size-7 items-center justify-center rounded-full bg-white hover:!bg-white hover:text-black text-black shadow-sm cursor-pointer"
-            onClick={() => {
-              setValue((prev) => Math.max(prev - 1, 1));
-            }}
+            variant="ghost"
+            size="icon"
+            className="size-7 rounded-full bg-white text-black shadow-sm hover:bg-white hover:text-black"
+            disabled={isUpdating || item.quantity <= 1}
+            onClick={decreaseQuantity}
+            aria-label="Decrease quantity"
           >
             <Minus />
           </Button>
-          <Input
-            type="text"
-            className="bg-transparent dark:bg-transparent border-0 !ring-0 text-center px-0 w-[40px]"
-            value={value}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value === "") {
-                setValue(0);
-              }
-              if (!/^[0-9]\d*$/.test(value)) return;
-              setValue(Number(event.target.value));
-            }}
-          />
+          <span className="min-w-6 text-center text-sm font-semibold">{item.quantity}</span>
           <Button
-            className="flex size-7 items-center justify-center rounded-full text-white shadow-sm cursor-pointer border-0"
-            onClick={() => {
-              setValue((prev) => prev + 1);
-            }}
+            size="icon"
+            className="size-7 rounded-full"
+            disabled={isUpdating || item.quantity >= item.product.stock}
+            onClick={increaseQuantity}
+            aria-label="Increase quantity"
           >
             <Plus />
           </Button>

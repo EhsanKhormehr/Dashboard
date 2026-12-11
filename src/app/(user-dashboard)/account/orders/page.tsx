@@ -1,22 +1,19 @@
 import ShopTitle from "@/components/common/shop-title";
-import OrdersFilter from "@/features/account/orders/components/orders-filter";
-import OrdersPagination from "@/features/account/orders/components/orders-pagination";
 import OrdersTable from "@/features/account/orders/components/orders-table";
+import { getOrders } from "@/features/account/orders/services/actions";
 import React from "react";
 
-const Orders = () => {
+const Orders = async () => {
+  const orders = await getOrders();
+
   return (
-    <div>
-      <div className="bg-surface shadow-card rounded-2xl w-full mt-5 px-4 py-8">
-        <ShopTitle title="Orders" />
-        <span className="text-xs text-muted-foreground">
-          View and manage your orders
-        </span>
-        <div className="mt-5">
-          <OrdersFilter />
-          <OrdersTable />
-          <OrdersPagination />
-        </div>
+    <div className="mt-5 w-full rounded-2xl bg-surface px-4 py-8 shadow-card">
+      <ShopTitle title="Orders" />
+      <span className="text-xs text-muted-foreground">
+        View and manage your orders
+      </span>
+      <div className="mt-5">
+        <OrdersTable orders={orders} />
       </div>
     </div>
   );
