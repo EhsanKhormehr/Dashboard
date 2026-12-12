@@ -180,6 +180,12 @@ export const ROUTE_GROUPS: RouteGroup[] = [
   },
 
   {
+    href: "/dashboard/users",
+    label: "Users",
+    icon: Users,
+  },
+
+  {
     href: "/dashboard/tickets",
     label: "Tickets",
     icon: Ticket,

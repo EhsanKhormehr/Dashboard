@@ -18,6 +18,7 @@ export type GetOrdersParams = {
   paymentStatus?: string;
   perPage?: string;
   page?: string;
+  userId?: string;
 };
 
 const updateOrderSchema = z.object({
@@ -48,6 +49,8 @@ export const getAllOrders = async (params: GetOrdersParams) => {
       const search = params.search?.trim();
 
       const where: Prisma.OrderWhereInput = {};
+
+      if (params.userId) where.userId = params.userId;
 
       if (search) {
         where.OR = [

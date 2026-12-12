@@ -16,6 +16,7 @@ type getTicketsParams = {
   category?: TicketCategory | "DEFAULT";
   perPage?: string;
   page?: string;
+  userId?: string;
 };
 
 type ReplyTicketInput = {
@@ -33,6 +34,7 @@ export const getAllTickets = async (params: getTicketsParams) => {
       const skip = (page - 1) * perPage;
 
       const where: Prisma.TicketWhereInput = {};
+      if (params.userId) where.userId = params.userId;
       if (params.category && params.category !== "DEFAULT") {
         where.category = params.category;
       }

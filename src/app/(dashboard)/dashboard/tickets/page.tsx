@@ -18,6 +18,7 @@ type TicketsProps = {
     category?: TicketCategory | "DEFAULT";
     perPage?: string;
     page?: string;
+    userId?: string;
   }>;
 };
 

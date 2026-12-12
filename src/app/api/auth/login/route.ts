@@ -25,11 +25,17 @@ export async function POST(req: NextRequest) {
         email: true,
         role: true,
         password: true,
+        isBanned: true,
       },
     });
     const valid = await verifyPassword(password, user?.password ?? DUMMY_HASH);
     if (!user || !valid)
       return authJson({ message: "Invalid email or password" }, 401);
+    if (user.isBanned)
+      return authJson(
+        { message: "Your account has been suspended. Please contact support." },
+        403,
+      );
     await createSession(user.id);
     return authJson({
       message: "Logged in successfully",

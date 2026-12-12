@@ -1,9 +1,11 @@
+
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLogout } from "@/features/auth/logout/services/useMutation";
+
 import {
   Sidebar,
   SidebarContent,
@@ -25,9 +27,25 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-import { ChevronRight, LogOut, Settings } from "lucide-react";
+import { ChevronRight, LogOut } from "lucide-react";
 
 import { ROUTE_GROUPS } from "@/config/sidebar.config";
+
+// Check whether current route matches the given href
+const isRouteActive = (
+  pathname: string,
+  href: string,
+  exact = false,
+) => {
+  if (exact) {
+    return pathname === href;
+  }
+
+  return (
+    pathname === href ||
+    pathname.startsWith(`${href}/`)
+  );
+};
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -71,8 +89,15 @@ export default function AppSidebar() {
               {ROUTE_GROUPS.map((group) => {
                 const Icon = group.icon;
 
+                // Single route item
                 if (!group.items) {
-                  const isActive = pathname === group.href;
+                  if (!group.href) return null;
+
+                  const isActive = isRouteActive(
+                    pathname,
+                    group.href,
+                    group.href === "/dashboard",
+                  );
 
                   return (
                     <SidebarMenuItem key={group.label}>
@@ -86,9 +111,8 @@ export default function AppSidebar() {
                           data-[active=true]:text-primary-foreground
                         "
                       >
-                        <Link href={group.href!}>
+                        <Link href={group.href}>
                           <Icon />
-
                           <span>{group.label}</span>
                         </Link>
                       </SidebarMenuButton>
@@ -96,10 +120,13 @@ export default function AppSidebar() {
                   );
                 }
 
-                const hasActiveChild = group.items.some(
-                  (item) =>
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`),
+                // Check active child routes
+                const hasActiveChild = group.items.some((item) =>
+                  isRouteActive(
+                    pathname,
+                    item.href,
+                    item.exact,
+                  ),
                 );
 
                 return (
@@ -140,10 +167,11 @@ export default function AppSidebar() {
                           {group.items.map((item) => {
                             const ItemIcon = item.icon;
 
-                            const isActive = item.exact
-                              ? pathname === item.href
-                              : pathname === item.href ||
-                                pathname.startsWith(`${item.href}/`);
+                            const isActive = isRouteActive(
+                              pathname,
+                              item.href,
+                              item.exact,
+                            );
 
                             return (
                               <SidebarMenuSubItem key={item.href}>
@@ -153,7 +181,6 @@ export default function AppSidebar() {
                                 >
                                   <Link href={item.href}>
                                     <ItemIcon />
-
                                     <span>{item.label}</span>
                                   </Link>
                                 </SidebarMenuSubButton>
@@ -178,19 +205,6 @@ export default function AppSidebar() {
         "
       >
         <SidebarMenu>
-          {/* <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              tooltip="Settings"
-              isActive={pathname === "/dashboard/settings"}
-            >
-              <Link href="/dashboard/settings">
-                <Settings />
-                <span>Settings</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem> */}
-
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Logout"
@@ -200,7 +214,9 @@ export default function AppSidebar() {
             >
               <LogOut />
 
-              <span>{isPending ? "Logging out..." : "Logout"}</span>
+              <span>
+                {isPending ? "Logging out..." : "Logout"}
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

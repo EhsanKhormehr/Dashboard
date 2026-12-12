@@ -24,7 +24,7 @@ export default function LoginForm() {
     defaultValues: loginFormDefaultValues,
   });
 
-  const { mutate, isPending } = useLogin();
+  const { mutate, isPending, error, isError } = useLogin();
 
   const loginFormHandler = (data: LoginFormValues) => {
     mutate(data);
@@ -70,6 +70,11 @@ export default function LoginForm() {
           </Field>
         </FieldGroup>
         <FieldGroup>
+          {isError && (
+            <ErrorMessage
+              text={error instanceof Error ? error.message : "Unable to sign in."}
+            />
+          )}
           <Field>
             <div className="flex justify-center flex-col items-center">
               <Button
