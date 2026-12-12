@@ -10,6 +10,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import ControlledInput from "@/components/common/controlled-input";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import BlogTextEditor from "./blog-text-editor";
 import { Plus } from "lucide-react";
 import ControlledTextarea from "@/components/common/controlled-textarea";
@@ -24,7 +25,7 @@ import {
 import ErrorMessage from "@/components/common/error-message";
 import { useCreateBlog, useUpdateBlog } from "../services/useMutation";
 import Link from "next/link";
-import { useGetBlogTags } from "../services/useQueries";
+import { useGetBlogCategories, useGetBlogTags } from "../services/useQueries";
 import {
   Combobox,
   ComboboxChip,
@@ -39,17 +40,7 @@ import {
 } from "@/components/ui/combobox";
 import ImageUploader from "@/components/common/image-uploader";
 
-const BLOG_CATEGORIES = [
-  { value: "hardware", label: "Hardware" },
-  { value: "news", label: "News" },
-  { value: "technology", label: "Technology" },
-  { value: "buying-guide", label: "Buying Guide" },
-  { value: "artificial-intelligence", label: "Artificial Intelligence" },
-  { value: "gaming", label: "Gaming" },
-  { value: "learning", label: "Learning" },
-  { value: "it-information", label: "IT & Information" },
-  { value: "reviews", label: "Reviews" },
-];
+
 
 type BlogFormProps = {
   mode: "edit" | "create";
@@ -66,6 +57,7 @@ const BlogForm = ({ mode, initialValue, blogId }: BlogFormProps) => {
   const { mutate: createBlog } = useCreateBlog();
   const { mutate: updateBlog } = useUpdateBlog();
   const { data: blogTags } = useGetBlogTags();
+  const { data: blogCategories = [] } = useGetBlogCategories();
   const anchor = useComboboxAnchor();
 
   const normalizeThumbnail = (thumbnail: string) => {
@@ -202,26 +194,16 @@ const BlogForm = ({ mode, initialValue, blogId }: BlogFormProps) => {
                 name="category"
                 render={({ field, fieldState: { error } }) => (
                   <>
-                    <Select
-                      onValueChange={(value) => field.onChange(value)}
-                      value={field.value}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {BLOG_CATEGORIES.map((category) => (
-                            <SelectItem
-                              value={category.value}
-                              key={category.value}
-                            >
-                              {category.label}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      {...field}
+                      list="blog-category-options"
+                      placeholder="Enter or select a category"
+                    />
+                    <datalist id="blog-category-options">
+                      {blogCategories.map((category) => (
+                        <option value={category} key={category} />
+                      ))}
+                    </datalist>
                     <ErrorMessage text={error?.message} />
                   </>
                 )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getBlogs, getBlogTags } from "./actions";
+import { getBlogs, getBlogTags, getBlogCategories } from "./actions";
 import { BlogStatus } from "../../../../../generated/prisma/enums";
 
 type GetBlogsVariables = {
@@ -22,5 +22,12 @@ export const useGetBlogTags = () => {
   return useQuery({
     queryKey: ["blogtag"],
     queryFn: getBlogTags,
+  });
+};
+
+export const useGetBlogCategories = () => {
+  return useQuery({
+    queryKey: ["blog-categories"],
+    queryFn: getBlogCategories,
   });
 };

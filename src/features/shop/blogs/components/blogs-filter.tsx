@@ -1,27 +1,24 @@
 "use client";
+
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useDebouncedSearchParams } from "@/hooks/use-debounced-search-params";
+import { useUpdateUrlParams } from "@/hooks/use-update-url-params";
+import { formatBlogCategoryLabel, type BlogCategoryOption } from "../lib/category-utils";
 import { LayoutGrid, Search } from "lucide-react";
-import React from "react";
 
-const BLOG_CATEGORIES = [
-  { label: "Hardware" },
-  { label: "News" },
-  { label: "Technology" },
-  { label: "Buying Guide" },
-  { label: "Artificial Intelligence" },
-  { label: "Gaming" },
-  { label: "Learning" },
-  { label: "IT & Information" },
-  { label: "Reviews" },
-];
+type BlogsFilterProps = {
+  categories: BlogCategoryOption[];
+};
 
-const BlogsFilter = () => {
+const BlogsFilter = ({ categories }: BlogsFilterProps) => {
   const [searchValue, setSearchValue] = useDebouncedSearchParams();
+  const { getParams, updateMultipleParam } = useUpdateUrlParams();
+  const selectedCategories = getParams("category");
+
   return (
     <div>
       <div className="relative hidden lg:flex">
@@ -30,9 +27,7 @@ const BlogsFilter = () => {
           type="text"
           className="h-13 pl-10 border-0 !bg-surface shadow-soft-card"
           value={searchValue}
-          onChange={(event) => {
-            setSearchValue(event.target.value);
-          }}
+          onChange={(event) => setSearchValue(event.target.value)}
         />
         <Search className="absolute top-1/2 left-3 -translate-y-1/2 h-full text-muted-foreground" />
       </div>
@@ -43,25 +38,36 @@ const BlogsFilter = () => {
         </div>
         <ScrollArea className="h-70 py-4">
           <FieldGroup>
-            {BLOG_CATEGORIES.map((category) => (
-              <Field
-                orientation={"horizontal"}
-                key={category.label}
-                className="flex items-center "
-              >
-                <Checkbox
-                  id={category.label}
-                  name={category.label}
-                  className="[&_svg]:hidden cursor-pointer"
-                />
-                <Label
-                  htmlFor={category.label}
-                  className="font-bold w-full cursor-pointer"
+            {categories.map((category) => {
+              const id = `blog-category-${category.slug}`;
+              return (
+                <Field
+                  orientation="horizontal"
+                  key={category.slug}
+                  className="flex items-center"
                 >
-                  {category.label}
-                </Label>
-              </Field>
-            ))}
+                  <Checkbox
+                    id={id}
+                    name="category"
+                    checked={selectedCategories.includes(category.slug)}
+                    onCheckedChange={(checked) =>
+                      updateMultipleParam({
+                        key: "category",
+                        value: category.slug,
+                        checked: checked === true,
+                      })
+                    }
+                    className="[&_svg]:hidden cursor-pointer"
+                  />
+                  <Label htmlFor={id} className="font-bold w-full cursor-pointer">
+                    {formatBlogCategoryLabel(category.name)}
+                  </Label>
+                </Field>
+              );
+            })}
+            {categories.length === 0 && (
+              <p className="text-sm text-muted-foreground">No categories available.</p>
+            )}
           </FieldGroup>
         </ScrollArea>
       </div>

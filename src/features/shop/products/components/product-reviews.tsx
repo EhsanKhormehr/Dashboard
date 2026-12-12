@@ -5,9 +5,17 @@ import { getCurrentUser } from "@/features/auth/utils/getCurrentUser";
 
 type ProductReviewsProps = {
   productId: string;
+  page: number;
+  perPage: number;
+  baseHref: string;
 };
 
-const ProductReviews = async ({ productId }: ProductReviewsProps) => {
+const ProductReviews = async ({
+  productId,
+  page,
+  perPage,
+  baseHref,
+}: ProductReviewsProps) => {
   const currentUser = await getCurrentUser();
 
   return (
@@ -27,6 +35,9 @@ const ProductReviews = async ({ productId }: ProductReviewsProps) => {
         type="product"
         targetId={productId}
         userId={currentUser?.id ?? null}
+        page={page}
+        perPage={perPage}
+        baseHref={baseHref}
       />
     </div>
   );

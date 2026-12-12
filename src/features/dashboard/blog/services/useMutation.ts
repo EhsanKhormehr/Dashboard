@@ -37,6 +37,7 @@ export const useCreateBlog = () => {
     mutationFn: createBlog,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["blog"] });
+      queryClient.invalidateQueries({ queryKey: ["blog-categories"] });
       toast.success("Blog created successfully!");
     },
   });
@@ -44,10 +45,12 @@ export const useCreateBlog = () => {
 
 export const useDeleteBlog = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deleteBlog,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["blog-categories"] });
       router.refresh();
       toast.success("Blog deleted successfully!");
     },
@@ -56,10 +59,12 @@ export const useDeleteBlog = () => {
 
 export const useUpdateBlog = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ id, data }: EditBlogVaribles) => updateBlog(id, data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["blog-categories"] });
       router.refresh();
       toast.success("Blog updated successfully!");
     },

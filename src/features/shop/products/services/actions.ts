@@ -231,15 +231,33 @@ export const submitProductReview = async (
   });
 };
 
-export const getProductReviews = async (productId: string) => {
+export const getProductReviews = async (
+  productId: string,
+  params: { page?: string; perPage?: string } = {},
+) => {
   return executeAction({
     actionFn: async () => {
-      return await prisma.productComment.findMany({
-        where: {
-          productId,
-          status: "APPROVED",
-        },
+      const requestedPage = Math.max(
+        1,
+        Number.parseInt(params.page ?? "1", 10) || 1,
+      );
+      const perPage = Math.min(
+        20,
+        Math.max(1, Number.parseInt(params.perPage ?? "5", 10) || 5),
+      );
+      const where = {
+        productId,
+        status: "APPROVED" as const,
+      };
+      const totalCount = await prisma.productComment.count({ where });
+      const totalPages = Math.ceil(totalCount / perPage);
+      const page = Math.min(requestedPage, Math.max(1, totalPages));
+
+      const comments = await prisma.productComment.findMany({
+        where,
         orderBy: { createdAt: "desc" },
+        skip: (page - 1) * perPage,
+        take: perPage,
         include: {
           user: {
             select: {
@@ -248,6 +266,8 @@ export const getProductReviews = async (productId: string) => {
           },
         },
       });
+
+      return { comments, totalCount, page, perPage, totalPages };
     },
   });
 };

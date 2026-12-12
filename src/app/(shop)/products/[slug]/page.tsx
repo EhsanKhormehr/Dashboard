@@ -1,5 +1,4 @@
 import MaxWidthWrapper from "@/components/common/max-width-wrapper";
-import ProductBreadcrumb from "@/features/shop/products/components/product-breadcrumb";
 import ProductExpertReview from "@/features/shop/products/components/product-expert-review";
 import ProductInfoWrapper from "@/features/shop/products/components/product-info-wrapper";
 import ProductPurchasePanel from "@/features/shop/products/components/product-purchase-panel";
@@ -12,37 +11,50 @@ import {
   getProductReviewCount,
   getRelatedProducts,
 } from "@/features/shop/products/services/actions";
-import React from "react";
 
 type ProductProps = {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string; perPage?: string }>;
 };
 
-const Product = async ({ params }: ProductProps) => {
-  const urlParams = await params;
-  const slug = urlParams.slug;
+const Product = async ({ params, searchParams }: ProductProps) => {
+  const [{ slug }, urlParams] = await Promise.all([params, searchParams]);
   const product = await getProductBySlug(slug);
-  const commentCount = await getProductReviewCount(product?.id)
+
   if (!product) {
     return <p>Product not found</p>;
   }
-  const relatedProducts = await getRelatedProducts(product.categoryId);
-  if (!relatedProducts) {
-    return;
-  }
+
+  const page = Math.max(1, Number.parseInt(urlParams.page ?? "1", 10) || 1);
+  const perPage = Math.min(
+    20,
+    Math.max(1, Number.parseInt(urlParams.perPage ?? "5", 10) || 5),
+  );
+
+  const [commentCount, relatedProducts] = await Promise.all([
+    getProductReviewCount(product.id),
+    getRelatedProducts(product.categoryId),
+  ]);
+
   return (
     <MaxWidthWrapper>
-      {/* <ProductBreadcrumb /> */}
       <div className="grid grid-cols-12 mt-10 gap-5 relative">
         <ProductInfoWrapper commentCount={commentCount} />
-        <ProductPurchasePanel productId={product.id} price={product.price} stock={product.stock} />
+        <ProductPurchasePanel
+          productId={product.id}
+          price={product.price}
+          stock={product.stock}
+        />
         <ProductSectionsNav />
         <ProductSpecifications attributes={product.attributes} />
         <ProductExpertReview content={product.content} />
         <ProductRelated products={relatedProducts} />
-        <ProductReviews productId={product.id} />
+        <ProductReviews
+          productId={product.id}
+          page={page}
+          perPage={perPage}
+          baseHref={`/products/${slug}`}
+        />
       </div>
     </MaxWidthWrapper>
   );

@@ -10,7 +10,6 @@ type UpdateParamProps = {
 type updateMultipleParamProps = {
   key: string;
   value: string;
-  defaultValue?: string;
   checked?: boolean;
 };
 
@@ -34,7 +33,8 @@ export const useUpdateUrlParams = () => {
       params.delete("page");
     }
 
-    router.replace(`${pathname}?${params.toString()}`, {
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
       scroll: false,
     });
   };
@@ -56,7 +56,6 @@ export const useUpdateUrlParams = () => {
   const updateMultipleParam = ({
     key,
     value,
-    defaultValue,
     checked,
   }: updateMultipleParamProps) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -67,7 +66,15 @@ export const useUpdateUrlParams = () => {
       : values.filter((item) => item !== value);
 
     nextValues.forEach((item) => params.append(key, item));
-    router.replace(`${pathname}?${params.toString()}`);
+
+    if (key !== "page") {
+      params.delete("page");
+    }
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
   };
   const clearParams = () => {
     router.replace(pathname);

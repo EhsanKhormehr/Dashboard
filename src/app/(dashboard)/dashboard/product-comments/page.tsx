@@ -30,7 +30,7 @@ const ProductComments = async ({ searchParams }: ProductCommentsProps) => {
           <ProductCommentsFilter />
           <ProductCommentsTable comments={productComments.comments} />
           <Pagination
-            baseHref="/dasboard/product-comments"
+            baseHref="/dashboard/product-comments"
             currentPage={productComments.page}
             pageSize={String(productComments.perPage)}
             totalItemsCount={productComments.totalCount}

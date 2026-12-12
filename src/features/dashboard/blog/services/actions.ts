@@ -57,6 +57,22 @@ export const createBlog = async (data: BlogFormValues) => {
   });
 };
 
+export const getBlogCategories = async () => {
+  return executeAction({
+    actionFn: async () => {
+      await requireAdmin();
+      const categories = await prisma.blog.findMany({
+        where: { category: { not: "" } },
+        select: { category: true },
+        distinct: ["category"],
+        orderBy: { category: "asc" },
+      });
+
+      return categories.map(({ category }) => category);
+    },
+  });
+};
+
 export const getBlogs = async (params: GetBlogsVariables) => {
   return executeAction({
     actionFn: async () => {
