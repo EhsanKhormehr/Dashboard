@@ -1,4 +1,4 @@
-# DashStack
+# DashStack 🛍️
 
 **DashStack** is a full-stack e-commerce application with a customer-facing storefront, an administration dashboard, and a customer account area. It is built with Next.js App Router, React, TypeScript, PostgreSQL, and Prisma.
 
@@ -6,30 +6,30 @@ The project brings product and content management, cart and checkout flows, orde
 
 ------------------------------------------------------------------------
 
-## Table of Contents
+## 📚 Table of Contents
 
--   [Features](#features)
-    -   [Storefront](#storefront)
-    -   [Shopping Cart and Checkout](#shopping-cart-and-checkout)
-    -   [Customer Account](#customer-account)
-    -   [Admin Dashboard](#admin-dashboard)
-    -   [Authentication and Access Control](#authentication-and-access-control)
--   [Technology Stack](#technology-stack)
--   [Project Structure](#project-structure)
--   [Database Overview](#database-overview)
--   [Getting Started](#getting-started)
--   [Environment Variables](#environment-variables)
--   [Database Setup](#database-setup)
--   [Available Scripts](#available-scripts)
--   [Application Routes](#application-routes)
--   [Important Implementation Notes](#important-implementation-notes)
--   [Current Scope and Limitations](#current-scope-and-limitations)
+-   [✨ Features](#features)
+    -   [🛒 Storefront](#storefront)
+    -   [🛒 Shopping Cart and Checkout](#shopping-cart-and-checkout)
+    -   [👤 Customer Account](#customer-account)
+    -   [🛠️ Admin Dashboard](#admin-dashboard)
+    -   [🔐 Authentication and Access Control](#authentication-and-access-control)
+-   [⚙️ Technology Stack](#technology-stack)
+-   [🗂️ Project Structure](#project-structure)
+-   [🗄️ Database Overview](#database-overview)
+-   [🚀 Getting Started](#getting-started)
+-   [🔑 Environment Variables](#environment-variables)
+-   [🧬 Database Setup](#database-setup)
+-   [💻 Available Scripts](#available-scripts)
+-   [🧭 Application Routes](#application-routes)
+-   [📝 Important Implementation Notes](#important-implementation-notes)
+-   [🚧 Current Scope and Limitations](#current-scope-and-limitations)
 
 ------------------------------------------------------------------------
 
-## Features
+## ✨ Features
 
-### Storefront
+### 🛒 Storefront
 
 -   Dynamic homepage sections powered by database content:
     -   Hero slider banners
@@ -53,7 +53,7 @@ The project brings product and content management, cart and checkout flows, orde
 -   Blog comments with moderation.
 -   Database-driven header navigation with menus and submenus.
 
-### Shopping Cart and Checkout
+### 🛒 Shopping Cart and Checkout
 
 -   Persistent, user-specific shopping carts stored in PostgreSQL.
 -   Add products to the cart, update quantities, and remove cart items.
@@ -66,7 +66,7 @@ The project brings product and content management, cart and checkout flows, orde
 -   Transactional order creation, discount usage updates, and inventory reduction.
 -   Order confirmation page after checkout.
 
-### Customer Account
+### 👤 Customer Account
 
 -   Account dashboard with order, purchase, and support-ticket summaries.
 -   Recent orders and recently purchased products.
@@ -86,7 +86,7 @@ The project brings product and content management, cart and checkout flows, orde
     -   Reply to an open ticket
     -   View ticket status
 
-### Admin Dashboard
+### 🛠️ Admin Dashboard
 
 -   Dashboard overview with sales and order analytics.
 -   Product management:
@@ -136,14 +136,14 @@ The project brings product and content management, cart and checkout flows, orde
 -   To-Do management with task creation, deletion, completion, reopening, and favorites.
 -   Admin profile management.
 
-### Interface and User Experience
+### 🎨 Interface and User Experience
 
 -   Responsive storefront, customer account, and admin dashboard layouts.
 -   Shared loading and skeleton states for key routes and data-heavy pages.
 -   Light, dark, and system theme support.
 -   Toast notifications for user feedback during application actions.
 
-### Authentication and Access Control
+### 🔐 Authentication and Access Control
 
 -   User registration, login, logout, and current-user lookup.
 -   Role-based access for `USER` and `ADMIN`.
@@ -157,7 +157,7 @@ The project brings product and content management, cart and checkout flows, orde
 
 ------------------------------------------------------------------------
 
-## Technology Stack
+## ⚙️ Technology Stack
 
   Area                          Technologies
   ----------------------------- ---------------------------------------------
@@ -177,7 +177,7 @@ The project brings product and content management, cart and checkout flows, orde
 
 ------------------------------------------------------------------------
 
-## Project Structure
+## 🗂️ Project Structure
 
 The application uses a feature-based structure. Route files live in the Next.js App Router, while feature-specific UI, services, and types are grouped under `src/features`.
 
@@ -229,7 +229,7 @@ Not every feature requires every directory or service file.
 
 ------------------------------------------------------------------------
 
-## Database Overview
+## 🗄️ Database Overview
 
 The Prisma schema defines the main application entities:
 
@@ -259,7 +259,7 @@ Important enums include user roles, product attribute types, ticket categories a
 
 ------------------------------------------------------------------------
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -304,7 +304,7 @@ Open <http://localhost:3000>.
 
 ------------------------------------------------------------------------
 
-## Environment Variables
+## 🔑 Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -325,11 +325,11 @@ AUTH_ORIGIN="http://localhost:3000"
   `AUTH_ORIGIN`           No                      Expected application origin for authentication requests. If omitted, the request origin is used.
   --------------------------------------------------------------------------------------------------------------------------------------------------
 
-Do not commit `.env` files or real database credentials.
+🔒 Do not commit `.env` files or real database credentials.
 
 ------------------------------------------------------------------------
 
-## Database Setup
+## 🧬 Database Setup
 
 The project uses Prisma migrations stored in `prisma/migrations`.
 
@@ -367,7 +367,7 @@ Keep administrator access restricted to trusted accounts.
 
 ------------------------------------------------------------------------
 
-## Available Scripts
+## 💻 Available Scripts
 
   Command           Description
   ----------------- ----------------------------------------------
@@ -377,9 +377,9 @@ Keep administrator access restricted to trusted accounts.
 
 ------------------------------------------------------------------------
 
-## Application Routes
+## 🧭 Application Routes
 
-### Storefront
+### 🛒 Storefront
 
   Route                          Description
   ------------------------------ -----------------------------------------------------
@@ -405,7 +405,7 @@ Keep administrator access restricted to trusted accounts.
   `/api/auth/logout`   Logout endpoint
   `/api/auth/me`       Current-user endpoint
 
-### Admin Dashboard
+### 🛠️ Admin Dashboard
 
 The admin area is available under `/dashboard`.
 
@@ -431,7 +431,7 @@ The admin area is available under `/dashboard`.
 
 Additional create and edit pages are available from the relevant dashboard sections.
 
-### Customer Account
+### 👤 Customer Account
 
 The customer account area is available under `/account`.
 
@@ -448,7 +448,7 @@ The customer account area is available under `/account`.
 
 ------------------------------------------------------------------------
 
-## Important Implementation Notes
+## 📝 Important Implementation Notes
 
 -   **Order creation is transactional.** Product stock is checked and decremented as part of order creation. Discount usage is also updated in the same transaction when a discount is applied.
 -   **Discounts are validated on the server.** The checkout process recalculates the order subtotal and discount instead of trusting client-provided totals.
@@ -460,9 +460,9 @@ The customer account area is available under `/account`.
 
 ------------------------------------------------------------------------
 
-## Current Scope and Limitations
+## 🚧 Current Scope and Limitations
 
-The current project is a feature-rich e-commerce application, but some integrations are intentionally not production implementations yet:
+The current project is a feature-rich e-commerce application, but some integrations are intentionally not production implementations yet. Keep these limitations in mind before deployment:
 
 -   **Payments are simulated.** The current checkout flow records a successful demo payment and generates a `DEMO-...` transaction identifier. No real payment gateway is connected. Do not use this payment flow to collect real payments.
 -   **Shipping is configured locally.** Standard and Express delivery costs are defined in application constants. No external carrier or shipment provider is integrated.
@@ -477,6 +477,6 @@ Before deploying for real customers, connect a payment provider, configure produ
 
 ------------------------------------------------------------------------
 
-## License
+## 📄 License
 
 No license file is currently included. Add a license before redistributing this project.
