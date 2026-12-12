@@ -15,6 +15,7 @@ import {
   type MyAccountFormValues,
 } from "../types/schema";
 import { useUpdateMyAccount } from "../services/useMutation";
+import { AccountFormLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 export default function MyAccountForm() {
   const { data: userData, isLoading } = useMeQuery();
@@ -83,11 +84,7 @@ export default function MyAccountForm() {
   };
 
   if (isLoading) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        Loading account information...
-      </p>
-    );
+    return <AccountFormLoadingSkeleton />;
   }
 
   if (!userData?.user) {

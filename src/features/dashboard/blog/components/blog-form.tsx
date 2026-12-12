@@ -12,7 +12,7 @@ import ControlledInput from "@/components/common/controlled-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BlogTextEditor from "./blog-text-editor";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import ControlledTextarea from "@/components/common/controlled-textarea";
 import {
   Select,
@@ -39,6 +39,7 @@ import {
   useComboboxAnchor,
 } from "@/components/ui/combobox";
 import ImageUploader from "@/components/common/image-uploader";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 
@@ -54,10 +55,14 @@ const BlogForm = ({ mode, initialValue, blogId }: BlogFormProps) => {
     resolver: zodResolver(newBlogSchema),
   });
   const { handleSubmit, control } = form;
-  const { mutate: createBlog } = useCreateBlog();
-  const { mutate: updateBlog } = useUpdateBlog();
-  const { data: blogTags } = useGetBlogTags();
-  const { data: blogCategories = [] } = useGetBlogCategories();
+  const { mutate: createBlog, isPending: isCreating } = useCreateBlog();
+  const { mutate: updateBlog, isPending: isUpdating } = useUpdateBlog();
+  const isPending = mode === "create" ? isCreating : isUpdating;
+  const { data: blogTags, isLoading: isBlogTagsLoading } = useGetBlogTags();
+  const {
+    data: blogCategories = [],
+    isLoading: isBlogCategoriesLoading,
+  } = useGetBlogCategories();
   const anchor = useComboboxAnchor();
 
   const normalizeThumbnail = (thumbnail: string) => {
@@ -129,56 +134,56 @@ const BlogForm = ({ mode, initialValue, blogId }: BlogFormProps) => {
             <Field>
               <FieldLabel>Tags</FieldLabel>
               <div className="flex w-full items-center gap-3 flex-wrap sm:flex-nowrap">
-                <Controller
-                  control={control}
-                  name="tags"
-                  render={({ field }) => (
-                    <Combobox
-                      multiple
-                      autoHighlight
-                      items={blogTags ?? []}
-                      onValueChange={(value) => {
-                        field.onChange(value);
-                      }}
-                      value={field.value ?? []}
-                    >
-                      <ComboboxChips ref={anchor} className={"w-full"}>
-                        <ComboboxValue>
-                          {(values) => (
-                            <>
-                              {values.map((tagId: string) => {
-                                const tag = blogTags?.find(
-                                  (item) => item.id === tagId,
-                                );
-                                return (
-                                  <ComboboxChip
-                                    key={tagId}
-                                    className={"bg-background font-bold"}
-                                  >
-                                    {tag?.name}
-                                  </ComboboxChip>
-                                );
-                              })}
-                              <ComboboxChipsInput />
-                            </>
-                          )}
-                        </ComboboxValue>
-                      </ComboboxChips>
-                      <ComboboxContent anchor={anchor}>
-                        <ComboboxEmpty>No items found.</ComboboxEmpty>
-                        <ComboboxList>
-                          {(item) => {
-                            return (
+                {isBlogTagsLoading ? (
+                  <Skeleton className="h-10 w-full" />
+                ) : (
+                  <Controller
+                    control={control}
+                    name="tags"
+                    render={({ field }) => (
+                      <Combobox
+                        multiple
+                        autoHighlight
+                        items={blogTags ?? []}
+                        onValueChange={(value) => field.onChange(value)}
+                        value={field.value ?? []}
+                      >
+                        <ComboboxChips ref={anchor} className="w-full">
+                          <ComboboxValue>
+                            {(values) => (
+                              <>
+                                {values.map((tagId: string) => {
+                                  const tag = blogTags?.find(
+                                    (item) => item.id === tagId,
+                                  );
+                                  return (
+                                    <ComboboxChip
+                                      key={tagId}
+                                      className="bg-background font-bold"
+                                    >
+                                      {tag?.name}
+                                    </ComboboxChip>
+                                  );
+                                })}
+                                <ComboboxChipsInput />
+                              </>
+                            )}
+                          </ComboboxValue>
+                        </ComboboxChips>
+                        <ComboboxContent anchor={anchor}>
+                          <ComboboxEmpty>No items found.</ComboboxEmpty>
+                          <ComboboxList>
+                            {(item) => (
                               <ComboboxItem key={item.id} value={item.id}>
                                 {item.name}
                               </ComboboxItem>
-                            );
-                          }}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                  )}
-                />
+                            )}
+                          </ComboboxList>
+                        </ComboboxContent>
+                      </Combobox>
+                    )}
+                  />
+                )}
 
                 <Button type="button" asChild>
                   <Link href={"/dashboard/new-blog-tag"}>
@@ -197,7 +202,12 @@ const BlogForm = ({ mode, initialValue, blogId }: BlogFormProps) => {
                     <Input
                       {...field}
                       list="blog-category-options"
-                      placeholder="Enter or select a category"
+                      placeholder={
+                        isBlogCategoriesLoading
+                          ? "Loading categories..."
+                          : "Enter or select a category"
+                      }
+                      disabled={isBlogCategoriesLoading}
                     />
                     <datalist id="blog-category-options">
                       {blogCategories.map((category) => (
@@ -256,10 +266,15 @@ const BlogForm = ({ mode, initialValue, blogId }: BlogFormProps) => {
           </FieldGroup>
           <FieldGroup>
             <Field orientation={"horizontal"}>
-              <Button className="py-4.5" type="submit">
-                {mode === "create" ? <Plus className="size-4" /> : ""}
-
-                {mode === "create" ? " Create new Blog" : " Update Blog"}
+              <Button className="py-4.5" type="submit" disabled={isPending}>
+                {isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : mode === "create" ? (
+                  <Plus className="size-4" />
+                ) : null}
+                {isPending
+                  ? mode === "create" ? "Creating Blog..." : "Updating Blog..."
+                  : mode === "create" ? "Create new Blog" : "Update Blog"}
               </Button>
             </Field>
           </FieldGroup>

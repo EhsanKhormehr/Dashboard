@@ -18,13 +18,13 @@ type useGetTicketsVaribles = {
 export const useGetTicketById = (id: string) => {
   return useQuery({
     queryFn: () => getTicketById(id),
-    queryKey: ["tickets"],
+    queryKey: ["dashboard-tickets", id],
   });
 };
 
 export const useGetTickets = (params: useGetTicketsVaribles) => {
   return useQuery({
     queryFn: () => getAllTickets(params),
-    queryKey: ["tickets"],
+    queryKey: ["dashboard-tickets", params],
   });
 };

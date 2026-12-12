@@ -16,6 +16,7 @@ import CheckoutPayment from "./checkout-payment";
 import OrderSummery from "@/features/shop/shared/components/order-summery";
 import { usePlaceOrder, useValidateDiscountCode } from "../services/useMutation";
 import type { DiscountPreview } from "../services/actions";
+import { CheckoutPageLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 const CheckoutWrapper = () => {
   const router = useRouter();
@@ -76,11 +77,7 @@ const CheckoutWrapper = () => {
   };
 
   if (isCartLoading || isAddressesLoading) {
-    return (
-      <MaxWidthWrapper className="my-15">
-        <p className="text-center text-sm text-muted-foreground">Loading checkout...</p>
-      </MaxWidthWrapper>
-    );
+    return <CheckoutPageLoadingSkeleton />;
   }
 
   if (!cart?.items.length) {

@@ -15,7 +15,7 @@ export const useAdminReplyTicket = () => {
       ticketId: string;
     }) => adminReplyTicket({ message, ticketId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-tickets"] });
       toast.success("Ticket send successfully!");
     },
   });
@@ -26,7 +26,7 @@ export const useCloseTicket = () => {
   return useMutation({
     mutationFn: closeTicket,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-tickets"] });
       toast.success("Ticket closed successfully!");
     },
   });
@@ -37,7 +37,7 @@ export const useOpenTicket = () => {
   return useMutation({
     mutationFn: openTicket,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tickets"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-tickets"] });
       toast.success("Ticket closed successfully!");
     },
   });

@@ -1,23 +1,23 @@
-import Footer from "@/components/layout/shop/footer";
+import { Suspense, type ReactNode } from "react";
 import ShopTopBar from "@/components/layout/shop/shop-header";
-import { getCategories } from "@/features/shop/products/services/actions";
-import React from "react";
+import ShopFooter from "@/components/layout/shop/shop-footer";
+import {
+  ShopFooterLoadingSkeleton,
+  ShopHeaderLoadingSkeleton,
+} from "@/components/common/loading-skeletons";
 
 export const dynamic = "force-dynamic";
 
-const Layout = async ({ children }: { children: React.ReactNode }) => {
-  const categoryData = await getCategories();
-  const categories = categoryData.map(({ id, name, slug }) => ({
-    id,
-    name,
-    slug,
-  }));
-
+const Layout = ({ children }: { children: ReactNode }) => {
   return (
     <div>
-      <ShopTopBar categories={categories} />
+      <Suspense fallback={<ShopHeaderLoadingSkeleton />}>
+        <ShopTopBar />
+      </Suspense>
       {children}
-      <Footer categories={categories} />
+      <Suspense fallback={<ShopFooterLoadingSkeleton />}>
+        <ShopFooter />
+      </Suspense>
     </div>
   );
 };

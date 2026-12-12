@@ -7,6 +7,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 
 import "swiper/css";
 import { useGetProductBySlug } from "../services/useQueries";
+import { ProductGalleryLoadingSkeleton } from "@/components/common/loading-skeletons";
 import { useParams } from "next/navigation";
 
 type ProductImage = {
@@ -28,9 +29,18 @@ const ProductGallery = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const params = useParams();
   const slug = params.slug;
-  const { data: product } = useGetProductBySlug(slug as string);
-  if (!product) {
-    return;
+  const { data: product, isLoading, isError } = useGetProductBySlug(slug as string);
+
+  if (isLoading) {
+    return <ProductGalleryLoadingSkeleton />;
+  }
+
+  if (isError || !product) {
+    return (
+      <div className="col-span-12 rounded-2xl border bg-surface p-8 text-center text-sm text-muted-foreground xl:col-span-6">
+        Product images are unavailable.
+      </div>
+    );
   }
   const productGallery = [
     product.thumbnail,

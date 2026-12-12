@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   BadgeDollarSign,
   Handbag,
+  Loader2,
   PackageCheck,
   PackageX,
   RotateCcw,
@@ -82,8 +83,12 @@ const ProductPurchasePanel = ({
         disabled={!isInStock || isPending || isMeLoading}
         onClick={handleAddToCart}
       >
-        <Handbag className="size-5" />
-        {isPending ? "Adding..." : "Add To Cart"}
+        {isMeLoading ? (
+          <Loader2 className="size-5 animate-spin" />
+        ) : (
+          <Handbag className="size-5" />
+        )}
+        {isMeLoading ? "Checking account..." : isPending ? "Adding..." : "Add To Cart"}
       </Button>
 
       <div className="mt-5 space-y-3 border-t border-border/70 pt-5">

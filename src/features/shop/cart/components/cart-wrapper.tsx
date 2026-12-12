@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useGetCart } from "../services/useQueries";
 import CartItem from "./cart-item";
+import { CartItemsLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 const CartWrapper = () => {
   const { data: cart, isLoading, error } = useGetCart();
@@ -15,7 +16,7 @@ const CartWrapper = () => {
       </div>
 
       {isLoading ? (
-        <p className="p-6 text-sm text-muted-foreground">Loading your cart...</p>
+        <CartItemsLoadingSkeleton />
       ) : error ? (
         <p className="p-6 text-sm text-destructive">Unable to load your cart. Please refresh the page.</p>
       ) : cart === null ? (

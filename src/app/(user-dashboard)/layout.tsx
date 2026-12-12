@@ -1,35 +1,43 @@
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import AccountSidebar from "@/components/layout/account/account-sidebar";
 import AccountTopbar from "@/components/layout/account/account-topbar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { getCurrentUser } from "@/features/auth/utils/getCurrentUser";
 import { redirect } from "next/navigation";
-import React from "react";
+import { AccountShellLoadingSkeleton } from "@/components/common/loading-skeletons";
 
-type LayoutProps = {
-  children: React.ReactNode;
-};
-
-const Layout = async({ children }: LayoutProps) => {
-  const currentUser= await getCurrentUser();
+async function AuthenticatedAccountLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const currentUser = await getCurrentUser();
   if (!currentUser) redirect("/login");
-  if (currentUser?.role === "ADMIN") {
-    redirect("/dashboard")
-  }
+  if (currentUser.role === "ADMIN") redirect("/dashboard");
+
   return (
     <SidebarProvider
       style={
         {
           "--sidebar-width": "17rem",
           "--sidebar-width-icon": "4rem",
-        } as React.CSSProperties
+        } as CSSProperties
       }
     >
       <AccountSidebar />
-      <div className="min-w-0 flex-1 min-h-screen">
+      <div className="min-w-0 min-h-screen flex-1">
         <AccountTopbar />
         <main className="p-2 md:p-4">{children}</main>
       </div>
     </SidebarProvider>
+  );
+}
+
+const Layout = ({ children }: { children: ReactNode }) => {
+  return (
+    <Suspense fallback={<AccountShellLoadingSkeleton />}>
+      <AuthenticatedAccountLayout>{children}</AuthenticatedAccountLayout>
+    </Suspense>
   );
 };
 

@@ -9,9 +9,30 @@ import {
 import React from "react";
 import { useGetMenus } from "../services/useQueries";
 import MenusRow from "./menus-row";
+import { TableLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 const MenusTable = () => {
-  const { data } = useGetMenus();
+  const { data, isLoading, isError } = useGetMenus();
+
+  if (isLoading) {
+    return <TableLoadingSkeleton rows={5} columns={6} />;
+  }
+
+  if (isError) {
+    return (
+      <div className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">
+        Unable to load menus. Please refresh the page and try again.
+      </div>
+    );
+  }
+
+  if (!data?.length) {
+    return (
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        No menus found. Create your first menu to get started.
+      </div>
+    );
+  }
 
   return (
     <Table className="min-w-[900px]">

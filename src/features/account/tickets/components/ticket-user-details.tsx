@@ -4,6 +4,7 @@ import React from "react";
 import { useGetTicketById } from "../services/useQueries";
 import TicketDetailsWrapper from "@/features/shared/tickets/components/ticket-details-wrapper";
 import type { getTicketById } from "../services/actions";
+import { TicketDetailsLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 type TicketUserDetailsWrapperProps = {
   ticketId: string;
@@ -14,12 +15,16 @@ const TicketUserDetailsWrapper = ({
   ticketId,
   initialTicket,
 }: TicketUserDetailsWrapperProps) => {
-  const { data: ticket, isError } = useGetTicketById(ticketId, initialTicket);
+  const { data: ticket, isLoading, isError } = useGetTicketById(ticketId, initialTicket);
 
-  if (!ticket) {
+  if (isLoading) {
+    return <TicketDetailsLoadingSkeleton />;
+  }
+
+  if (isError || !ticket) {
     return (
-      <div className="p-6 text-center text-sm text-muted-foreground">
-        {isError ? "Could not load this ticket." : "Loading ticket..."}
+      <div className="p-6 text-center text-sm text-destructive">
+        Could not load this ticket. Please refresh the page and try again.
       </div>
     );
   }

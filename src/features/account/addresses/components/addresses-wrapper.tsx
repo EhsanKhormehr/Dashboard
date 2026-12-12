@@ -3,16 +3,13 @@
 import React from "react";
 import AddressCard from "./address-card";
 import { useGetAddresses } from "../services/useQueries";
+import { AddressCardsLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 const AddressesWrapper = () => {
   const { data, isLoading, isError } = useGetAddresses();
 
   if (isLoading) {
-    return (
-      <div className="mt-5 rounded-xl border p-8 text-center text-sm text-muted-foreground">
-        Loading your saved addresses...
-      </div>
-    );
+    return <AddressCardsLoadingSkeleton />;
   }
 
   if (isError) {

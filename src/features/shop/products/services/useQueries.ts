@@ -5,7 +5,7 @@ import { getProductBySlug } from "./actions";
 
 export const useGetProductBySlug = (slug: string) => {
   return useQuery({
-    queryKey: ["products"],
+    queryKey: ["products", "slug", slug],
     queryFn: () => getProductBySlug(slug),
   });
 };

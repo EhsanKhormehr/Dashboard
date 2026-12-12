@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { useGetCart } from "@/features/shop/cart/services/useQueries";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2 } from "lucide-react";
 
 type OrderSummeryProps = {
   isCart: boolean;
@@ -21,12 +23,31 @@ const OrderSummery = ({
   isPending = false,
   disabled = false,
 }: OrderSummeryProps) => {
-  const { data: cart } = useGetCart();
+  const { data: cart, isLoading } = useGetCart();
   const subTotal = cart?.subTotal ?? 0;
   const finalShippingCost = isCart ? 0 : shippingCost;
   const safeDiscountAmount = Math.min(subTotal, Math.max(0, discountAmount));
   const totalAmount = subTotal - safeDiscountAmount + finalShippingCost;
   const hasItems = Boolean(cart?.items.length);
+
+  if (isLoading) {
+    return (
+      <div className="col-span-12 self-start rounded-xl bg-surface shadow-card lg:col-span-4">
+        <div className="border-b px-4 py-3">
+          <h3 className="text-center font-bold">Order Summary</h3>
+        </div>
+        <div className="space-y-5 px-4 py-5">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="flex items-center justify-between gap-4">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-16" />
+            </div>
+          ))}
+          <Skeleton className="h-12 w-full rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="col-span-12 self-start rounded-xl bg-surface shadow-card lg:col-span-4">
@@ -73,7 +94,14 @@ const OrderSummery = ({
             disabled={disabled || !hasItems || isPending}
             onClick={onPlaceOrder}
           >
-            {isPending ? "Placing Order..." : "Place Order"}
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 size-4 animate-spin" />
+                Placing Order...
+              </>
+            ) : (
+              "Place Order"
+            )}
           </Button>
         )}
       </div>

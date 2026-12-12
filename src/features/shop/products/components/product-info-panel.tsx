@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import React from "react";
 import { useGetProductBySlug } from "../services/useQueries";
 import Link from "next/link";
+import { ProductInfoLoadingSkeleton } from "@/components/common/loading-skeletons";
 
 type ProductInfoPanelProps = {
   commentCount: number;
@@ -12,9 +13,18 @@ type ProductInfoPanelProps = {
 const ProductInfoPanel = ({ commentCount }: ProductInfoPanelProps) => {
   const params = useParams();
   const slug = params.slug;
-  const { data: product } = useGetProductBySlug(slug as string);
-  if (!product) {
-    return;
+  const { data: product, isLoading, isError } = useGetProductBySlug(slug as string);
+
+  if (isLoading) {
+    return <ProductInfoLoadingSkeleton />;
+  }
+
+  if (isError || !product) {
+    return (
+      <div className="col-span-12 rounded-2xl border bg-surface p-8 text-center text-sm text-muted-foreground xl:col-span-6">
+        Product information is unavailable.
+      </div>
+    );
   }
   
   return (

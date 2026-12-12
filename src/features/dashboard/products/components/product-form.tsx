@@ -28,7 +28,7 @@ import {
 } from "../types/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { useCreateNewProduct, useUpdateProduct } from "../services/useMutation";
 import ErrorMessage from "@/components/common/error-message";
 import ControlledInput from "@/components/common/controlled-input";
@@ -36,6 +36,7 @@ import ControlledTextarea from "@/components/common/controlled-textarea";
 import TextEditor from "@/components/common/text-editor";
 import ImageUploader from "@/components/common/image-uploader";
 import MultiplaImageUploader from "@/components/common/multiple-image-uploader";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type ProductFormProps = {
   mode: "create" | "edit";
@@ -48,14 +49,16 @@ export default function ProductForm({
   initialValue,
   productId,
 }: ProductFormProps) {
-  const { data: categories } = useCategories();
+  const { data: categories, isLoading: isCategoriesLoading } = useCategories();
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
     initialValue?.categoryId ?? "",
   );
 
-  const { data: categoryAttributes } =
-    useCategoryAttributes(selectedCategoryId);
+  const {
+    data: categoryAttributes,
+    isLoading: isCategoryAttributesLoading,
+  } = useCategoryAttributes(selectedCategoryId);
 
   const schema = useMemo(
     () => buildProductSchema(categoryAttributes?.attributes ?? []),
@@ -74,9 +77,10 @@ export default function ProductForm({
     formState: { errors },
   } = form;
 
-  const { mutate: createProduct } = useCreateNewProduct();
-  const { mutate: updateProduct } = useUpdateProduct();
-  const { data: brands } = useGetBrands();
+  const { mutate: createProduct, isPending: isCreating } = useCreateNewProduct();
+  const { mutate: updateProduct, isPending: isUpdating } = useUpdateProduct();
+  const isPending = mode === "create" ? isCreating : isUpdating;
+  const { data: brands, isLoading: isBrandsLoading } = useGetBrands();
 
   const submitProductForm = (data: ProductFormValues) => {
     if (mode === "create") {
@@ -130,9 +134,12 @@ export default function ProductForm({
                     <Select
                       value={field.value}
                       onValueChange={(value) => field.onChange(value)}
+                      disabled={isBrandsLoading}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a Brand" />
+                        <SelectValue
+                          placeholder={isBrandsLoading ? "Loading brands..." : "Select a Brand"}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
@@ -205,9 +212,12 @@ export default function ProductForm({
                         field.onChange(value);
                         setSelectedCategoryId(value);
                       }}
+                      disabled={isCategoriesLoading}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Category" />
+                        <SelectValue
+                          placeholder={isCategoriesLoading ? "Loading categories..." : "Category"}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
@@ -227,8 +237,17 @@ export default function ProductForm({
           <FieldSeparator />
           <FieldSet>
             <FieldLegend className="font-bold">Attributes</FieldLegend>
-            <FieldGroup className="grid grid-cols-2">
-              {categoryAttributes?.attributes.map((attribute) => {
+            <FieldGroup className="grid grid-cols-1 md:grid-cols-2">
+              {isCategoryAttributesLoading ? (
+                <div className="col-span-full grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <div key={index} className="space-y-2">
+                      <Skeleton className="h-4 w-28" />
+                      <Skeleton className="h-10 w-full" />
+                    </div>
+                  ))}
+                </div>
+              ) : categoryAttributes?.attributes.map((attribute) => {
                 return (
                   <Field key={attribute.id}>
                     <FieldLabel>{attribute.name}</FieldLabel>
@@ -313,10 +332,17 @@ export default function ProductForm({
         </FieldGroup>
         <Button
           type="submit"
-          className="cursor-pointer py-4.5 font-semibold mt-5 "
+          disabled={isPending}
+          className="cursor-pointer py-4.5 font-semibold mt-5"
         >
-          Create Product
-          <Plus className="size-5" />
+          {isPending ? (
+            <Loader2 className="size-5 animate-spin" />
+          ) : mode === "create" ? (
+            <Plus className="size-5" />
+          ) : null}
+          {isPending
+            ? mode === "create" ? "Creating Product..." : "Updating Product..."
+            : mode === "create" ? "Create Product" : "Update Product"}
         </Button>
       </form>
     </FormProvider>
