@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   changeProductCommentStatus,
   createDiscountCode,
@@ -14,7 +14,6 @@ import {
   updateProduct,
 } from "./actions";
 import { toast } from "sonner";
-import { id } from "zod/v4/locales";
 import {
   DiscountCodeFormValues,
   NewBrandFormValues,
@@ -121,14 +120,16 @@ export const useChangeProductCommentStatus = () => {
 
 // Discount code
 export const useCreateDiscountCode = () => {
-  const queryClient = useQueryClient();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: createDiscountCode,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["discount"] });
+      router.push("/dashboard/discount-codes");
+      router.refresh();
       toast.success("Discount code created successfully!");
     },
+    onError: (error) => toast.error(error.message),
   });
 };
 
@@ -138,14 +139,15 @@ export const useToggleDiscountCodeActive = () => {
   return useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       toggleDiscountCodeActive(id, isActive),
-    onSuccess: (_, varibales) => {
+    onSuccess: (_, variables) => {
       router.refresh();
-      if (varibales.isActive === true) {
-        toast.success("Discount code activated successfully!");
-      } else {
-        toast.success("Discount code disabled successfully!");
-      }
+      toast.success(
+        variables.isActive
+          ? "Discount code activated successfully!"
+          : "Discount code disabled successfully!",
+      );
     },
+    onError: (error) => toast.error(error.message),
   });
 };
 
@@ -158,6 +160,7 @@ export const useDeleteDiscountCode = () => {
       router.refresh();
       toast.success("Discount code deleted successfully!");
     },
+    onError: (error) => toast.error(error.message),
   });
 };
 
@@ -168,8 +171,10 @@ export const useUpdateDiscountCode = () => {
     mutationFn: ({ id, data }: { id: string; data: DiscountCodeFormValues }) =>
       updateDiscountCode(id, data),
     onSuccess: () => {
+      router.push("/dashboard/discount-codes");
       router.refresh();
       toast.success("Discount code updated successfully!");
     },
+    onError: (error) => toast.error(error.message),
   });
 };

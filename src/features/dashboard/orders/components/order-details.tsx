@@ -157,6 +157,12 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-medium">${order.subTotal.toLocaleString("en-US")}</span>
               </div>
+              {order.discountAmount > 0 && (
+                <div className="flex justify-between gap-3 text-sm text-destructive">
+                  <span>Discount{order.discountCode ? ` (${order.discountCode})` : ""}</span>
+                  <span className="font-medium">-${order.discountAmount.toLocaleString("en-US")}</span>
+                </div>
+              )}
               <div className="flex justify-between gap-3 text-sm">
                 <span className="text-muted-foreground">Shipping</span>
                 <span className="font-medium">${order.shippingCost.toLocaleString("en-US")}</span>

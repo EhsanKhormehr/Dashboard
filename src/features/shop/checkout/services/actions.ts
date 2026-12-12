@@ -7,12 +7,153 @@ import { prisma } from "@/lib/prisma";
 import { SHIPPING_COST } from "../types/constants";
 import { z } from "zod";
 
-const placeOrderSchema = z.object({
-  addressId: z.string().min(1),
-  deliveryMethod: z.enum(["STANDARD", "EXPRESS"]),
-});
+const discountCodeInputSchema = z
+  .string()
+  .trim()
+  .min(2, "Please enter a discount code.")
+  .max(32, "Discount code is too long.")
+  .regex(/^[a-zA-Z0-9_-]+$/, "Invalid discount code.")
+  .transform((value) => value.toUpperCase());
+
+const placeOrderSchema = z
+  .object({
+    addressId: z.string().min(1),
+    deliveryMethod: z.enum(["STANDARD", "EXPRESS"]),
+    expectedSubTotal: z.number().int().min(0),
+    discountCode: discountCodeInputSchema.optional(),
+    expectedDiscountAmount: z.number().int().min(0).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.discountCode && data.expectedDiscountAmount === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["expectedDiscountAmount"],
+        message: "Please apply the discount code again.",
+      });
+    }
+
+    if (!data.discountCode && data.expectedDiscountAmount !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["expectedDiscountAmount"],
+        message: "A discount amount requires a discount code.",
+      });
+    }
+  });
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+
+export type DiscountPreview = {
+  code: string;
+  name: string;
+  discountType: "FIXED" | "PERCENTAGE";
+  discountValue: number;
+  discountAmount: number;
+};
+
+type DiscountRecord = {
+  code: string;
+  name: string;
+  isActive: boolean;
+  discountType: "FIXED" | "PERCENTAGE";
+  amount: number | null;
+  percentage: number | null;
+  usageLimit: number;
+  usageCount: number;
+  startDate: Date;
+  endDate: Date;
+};
+
+const getDiscountPreview = (
+  discount: DiscountRecord,
+  subTotal: number,
+  now: Date,
+): DiscountPreview => {
+  if (!discount.isActive) {
+    throw new Error("This discount code is disabled.");
+  }
+
+  if (now < discount.startDate) {
+    throw new Error("This discount code is not available yet.");
+  }
+
+  if (now >= discount.endDate) {
+    throw new Error("This discount code has expired.");
+  }
+
+  if (discount.usageCount >= discount.usageLimit) {
+    throw new Error("This discount code has reached its usage limit.");
+  }
+
+  const discountValue =
+    discount.discountType === "FIXED"
+      ? discount.amount ?? 0
+      : discount.percentage ?? 0;
+
+  if (discountValue <= 0) {
+    throw new Error("This discount code is not configured correctly.");
+  }
+
+  const calculatedDiscount =
+    discount.discountType === "FIXED"
+      ? discountValue
+      : Math.round((subTotal * discountValue) / 100);
+
+  const discountAmount = Math.min(subTotal, calculatedDiscount);
+
+  if (discountAmount <= 0) {
+    throw new Error("This discount code does not apply to the current order.");
+  }
+
+  return {
+    code: discount.code,
+    name: discount.name,
+    discountType: discount.discountType,
+    discountValue,
+    discountAmount,
+  };
+};
+
+export const validateDiscountCode = async (input: string) => {
+  return executeAction({
+    actionFn: async () => {
+      const currentUser = await requireUser();
+      const code = discountCodeInputSchema.parse(input);
+
+      const cart = await prisma.cart.findUnique({
+        where: { userId: currentUser.id },
+        include: {
+          items: {
+            include: {
+              product: {
+                select: { price: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!cart || cart.items.length === 0) {
+        throw new Error("Your cart is empty.");
+      }
+
+      const subTotal = cart.items.reduce(
+        (total, item) => total + Math.round(item.product.price) * item.quantity,
+        0,
+      );
+
+      const discount = await prisma.discountCode.findFirst({
+        where: { code: { equals: code, mode: "insensitive" } },
+      });
+
+      if (!discount) {
+        throw new Error("This discount code is invalid.");
+      }
+
+      return getDiscountPreview(discount, subTotal, new Date());
+    },
+  });
+};
 
 export const placeOrder = async (data: PlaceOrderInput) => {
   return executeAction({
@@ -73,8 +214,52 @@ export const placeOrder = async (data: PlaceOrderInput) => {
           (total, item) => total + item.totalPrice,
           0,
         );
+        if (validatedData.expectedSubTotal !== subTotal) {
+          throw new Error("Your cart has changed. Please refresh checkout and try again.");
+        }
+
         const shippingCost = SHIPPING_COST[validatedData.deliveryMethod];
-        const orderNumber = `ORD-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`;
+        const now = new Date();
+        let appliedDiscount: DiscountPreview | null = null;
+
+        if (validatedData.discountCode) {
+          const discount = await tx.discountCode.findFirst({
+            where: { code: { equals: validatedData.discountCode, mode: "insensitive" } },
+          });
+
+          if (!discount) {
+            throw new Error("This discount code is no longer available.");
+          }
+
+          appliedDiscount = getDiscountPreview(discount, subTotal, now);
+
+          if (appliedDiscount.discountAmount !== validatedData.expectedDiscountAmount) {
+            throw new Error("The discount amount has changed. Please apply the code again.");
+          }
+
+          // Atomic usage update prevents concurrent orders from exceeding the limit.
+          const usageUpdate = await tx.discountCode.updateMany({
+            where: {
+              id: discount.id,
+              code: discount.code,
+              isActive: true,
+              discountType: discount.discountType,
+              amount: discount.amount,
+              percentage: discount.percentage,
+              usageLimit: discount.usageLimit,
+              startDate: { equals: discount.startDate, lte: now },
+              endDate: { equals: discount.endDate, gt: now },
+              usageCount: { lt: discount.usageLimit },
+            },
+            data: {
+              usageCount: { increment: 1 },
+            },
+          });
+
+          if (usageUpdate.count !== 1) {
+            throw new Error("This discount code is no longer available.");
+          }
+        }
 
         // Reduce stock inside the same transaction so the order is rolled back
         // if any product is no longer available.
@@ -90,9 +275,14 @@ export const placeOrder = async (data: PlaceOrderInput) => {
           });
 
           if (stockUpdate.count !== 1) {
-            throw new Error(`${item.productName} is no longer available in the requested quantity.`);
+            throw new Error(
+              `${item.productName} is no longer available in the requested quantity.`,
+            );
           }
         }
+
+        const discountAmount = appliedDiscount?.discountAmount ?? 0;
+        const orderNumber = `ORD-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`;
 
         const order = await tx.order.create({
           data: {
@@ -108,8 +298,10 @@ export const placeOrder = async (data: PlaceOrderInput) => {
             postalCode: address.postalCode,
             recipientName: address.recipientName,
             subTotal,
+            discountCode: appliedDiscount?.code ?? null,
+            discountAmount,
             shippingCost,
-            totalAmount: subTotal + shippingCost,
+            totalAmount: subTotal - discountAmount + shippingCost,
             status: "PROCESSING",
             paymentStatus: "PAID",
             paymentMethod: "ONLINE",

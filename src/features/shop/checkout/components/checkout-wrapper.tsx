@@ -14,16 +14,19 @@ import { SHIPPING_COST, type DeliveryMethod } from "../types/constants";
 import CheckoutDiscount from "./checkout-discount";
 import CheckoutPayment from "./checkout-payment";
 import OrderSummery from "@/features/shop/shared/components/order-summery";
-import { usePlaceOrder } from "../services/useMutation";
+import { usePlaceOrder, useValidateDiscountCode } from "../services/useMutation";
+import type { DiscountPreview } from "../services/actions";
 
 const CheckoutWrapper = () => {
   const router = useRouter();
   const { data: cart, isLoading: isCartLoading } = useGetCart();
   const { data: addresses, isLoading: isAddressesLoading } = useGetAddresses();
   const { mutate: placeOrder, isPending } = usePlaceOrder();
+  const { mutate: validateDiscountCode, isPending: isApplyingDiscount } = useValidateDiscountCode();
 
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("STANDARD");
+  const [appliedDiscount, setAppliedDiscount] = useState<DiscountPreview | null>(null);
   const addressList = addresses ?? [];
 
   useEffect(() => {
@@ -51,13 +54,25 @@ const CheckoutWrapper = () => {
     }
 
     placeOrder(
-      { addressId: selectedAddressId, deliveryMethod },
+      {
+        addressId: selectedAddressId,
+        deliveryMethod,
+        expectedSubTotal: cart?.subTotal ?? 0,
+        discountCode: appliedDiscount?.code,
+        expectedDiscountAmount: appliedDiscount?.discountAmount,
+      },
       {
         onSuccess: (order) => {
           router.push(`/checkout/success?orderId=${encodeURIComponent(order.id)}`);
         },
       },
     );
+  };
+
+  const handleApplyDiscount = (code: string) => {
+    validateDiscountCode(code, {
+      onSuccess: (discount) => setAppliedDiscount(discount),
+    });
   };
 
   if (isCartLoading || isAddressesLoading) {
@@ -97,11 +112,17 @@ const CheckoutWrapper = () => {
         <OrderSummery
           isCart={false}
           shippingCost={SHIPPING_COST[deliveryMethod]}
+          discountAmount={appliedDiscount?.discountAmount ?? 0}
           onPlaceOrder={handlePlaceOrder}
           isPending={isPending}
-          disabled={!selectedAddressId || addressList.length === 0}
+          disabled={!selectedAddressId || addressList.length === 0 || isApplyingDiscount}
         />
-        <CheckoutDiscount />
+        <CheckoutDiscount
+          appliedDiscount={appliedDiscount}
+          isPending={isApplyingDiscount || isPending}
+          onApply={handleApplyDiscount}
+          onRemove={() => setAppliedDiscount(null)}
+        />
       </div>
     </MaxWidthWrapper>
   );

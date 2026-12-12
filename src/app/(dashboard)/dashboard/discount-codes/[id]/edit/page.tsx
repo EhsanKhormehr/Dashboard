@@ -4,6 +4,7 @@ import DiscountCodeForm from "@/features/dashboard/products/components/discount-
 import { getDiscountCodeById } from "@/features/dashboard/products/services/actions";
 import { DiscountCodeFormValues } from "@/features/dashboard/products/types/schema";
 import React from "react";
+import { notFound } from "next/navigation";
 
 type EditDiscountCodeProps = {
   params: Promise<{
@@ -16,7 +17,7 @@ const EditDiscountCode = async ({ params }: EditDiscountCodeProps) => {
   const discountId = urlParams.id;
 
   const discountCode = await getDiscountCodeById(discountId);
-  if (!discountCode) return;
+  if (!discountCode) notFound();
 
   const initalValue: DiscountCodeFormValues = {
     code: discountCode.code,

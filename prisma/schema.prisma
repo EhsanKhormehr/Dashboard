@@ -112,9 +112,11 @@ model Order {
   postalCode    String
   recipientName String
 
-  subTotal     Int
-  shippingCost Int @default(0)
-  totalAmount  Int
+  subTotal       Int
+  discountCode   String?
+  discountAmount Int      @default(0)
+  shippingCost   Int      @default(0)
+  totalAmount    Int
 
   status        OrderStatus   @default(PENDING)
   paymentStatus PaymentStatus @default(UNPAID)

@@ -134,6 +134,12 @@ const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-medium">{formatAccountCurrency(order.subTotal)}</span>
               </div>
+              {order.discountAmount > 0 && (
+                <div className="flex justify-between gap-3 text-destructive">
+                  <span>Discount{order.discountCode ? ` (${order.discountCode})` : ""}</span>
+                  <span className="font-medium">-{formatAccountCurrency(order.discountAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between gap-3">
                 <span className="text-muted-foreground">Shipping</span>
                 <span className="font-medium">{formatAccountCurrency(order.shippingCost)}</span>

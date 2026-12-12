@@ -6,7 +6,7 @@ import React from "react";
 const NewDiscountCode = () => {
   return (
     <div>
-      <PageHeader title="New Dicsount Code" />
+      <PageHeader title="New Discount Code" />
       <Card className="shadow-card mt-6">
         <CardHeader className="flex items-center justify-between gap-2 space-y-0 py-0 sm:flex-row">
           <CardTitle className="font-bold text-2xl">

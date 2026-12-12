@@ -7,6 +7,7 @@ import Link from "next/link";
 type OrderSummeryProps = {
   isCart: boolean;
   shippingCost?: number;
+  discountAmount?: number;
   onPlaceOrder?: () => void;
   isPending?: boolean;
   disabled?: boolean;
@@ -15,6 +16,7 @@ type OrderSummeryProps = {
 const OrderSummery = ({
   isCart,
   shippingCost = 10,
+  discountAmount = 0,
   onPlaceOrder,
   isPending = false,
   disabled = false,
@@ -22,7 +24,8 @@ const OrderSummery = ({
   const { data: cart } = useGetCart();
   const subTotal = cart?.subTotal ?? 0;
   const finalShippingCost = isCart ? 0 : shippingCost;
-  const totalAmount = subTotal + finalShippingCost;
+  const safeDiscountAmount = Math.min(subTotal, Math.max(0, discountAmount));
+  const totalAmount = subTotal - safeDiscountAmount + finalShippingCost;
   const hasItems = Boolean(cart?.items.length);
 
   return (
@@ -37,7 +40,11 @@ const OrderSummery = ({
         </div>
         <div className="my-2 flex items-center justify-between text-destructive">
           <span className="text-sm font-semibold">Total Discount</span>
-          <span className="font-black">$0</span>
+          <span className="font-black">
+            {safeDiscountAmount > 0
+              ? `-$${safeDiscountAmount.toLocaleString("en-US")}`
+              : "$0"}
+          </span>
         </div>
         <div className="my-2 flex items-center justify-between text-muted-foreground">
           <span className="text-sm font-semibold">Shipping Fee</span>

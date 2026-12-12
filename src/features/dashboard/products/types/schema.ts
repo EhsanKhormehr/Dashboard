@@ -141,17 +141,24 @@ export const newBrandDefaultValues = {
 // Discount
 export const discountCodeSchema = z
   .object({
-    name: z.string().trim().min(2, "Please Enter at least 2 characters."),
-    code: z.string().trim().min(2, "Please Enter at least 2 characters."),
+    name: z.string().trim().min(2, "Please enter at least 2 characters.").max(80),
+    code: z
+      .string()
+      .trim()
+      .min(2, "Please enter at least 2 characters.")
+      .max(32, "Code cannot be longer than 32 characters.")
+      .regex(/^[a-zA-Z0-9_-]+$/, "Use only letters, numbers, hyphens and underscores.")
+      .transform((value) => value.toUpperCase()),
     discountType: z.enum(["FIXED", "PERCENTAGE"]),
-    percentage: z.coerce.number("Please enter number").optional(),
-    amount: z.coerce.number("Please enter number").optional(),
+    percentage: z.coerce.number("Please enter a valid percentage").int().min(1).max(100).optional(),
+    amount: z.coerce.number("Please enter a valid amount").int().min(1).max(2147483647).optional(),
     startDate: z.date().optional(),
     endDate: z.date().optional(),
     usageLimit: z.coerce
-      .number("Please enter number")
-      .int("Please enter smaller number")
-      .positive("Please enter positive number"),
+      .number("Please enter a valid usage limit")
+      .int("Usage limit must be a whole number")
+      .min(1, "Usage limit must be at least 1")
+      .max(2147483647, "Usage limit is too large"),
   })
   .superRefine((data, ctx) => {
     if (data.discountType === "PERCENTAGE") {
@@ -169,16 +176,6 @@ export const discountCodeSchema = z
           message: "Amount is not allowed for percentage discount type",
         });
       }
-      if (
-        data.percentage !== undefined &&
-        (data.percentage <= 0 || data.percentage > 100)
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["percentage"],
-          message: "Percentage must be between 1 and 100",
-        });
-      }
     }
 
     if (data.discountType === "FIXED") {
@@ -186,23 +183,14 @@ export const discountCodeSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["amount"],
-          message: "Amount is required",
+          message: "Amount is required for fixed discount type",
         });
       }
-
       if (data.percentage !== undefined) {
         ctx.addIssue({
           code: "custom",
           path: ["percentage"],
-          message: "Percentage must be empty",
-        });
-      }
-
-      if (data.amount !== undefined && data.amount <= 0) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["amount"],
-          message: "Amount must be greater than 0",
+          message: "Percentage is not allowed for fixed discount type",
         });
       }
     }
@@ -223,12 +211,25 @@ export const discountCodeSchema = z
       });
     }
 
-    if (data.startDate && data.endDate && data.endDate <= data.startDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "End date must be after start date",
-      });
+    if (data.startDate && data.endDate) {
+      const startDay = new Date(
+        data.startDate.getFullYear(),
+        data.startDate.getMonth(),
+        data.startDate.getDate(),
+      );
+      const endDay = new Date(
+        data.endDate.getFullYear(),
+        data.endDate.getMonth(),
+        data.endDate.getDate(),
+      );
+
+      if (endDay < startDay) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["endDate"],
+          message: "End date cannot be before start date",
+        });
+      }
     }
   });
 
@@ -242,7 +243,7 @@ export const discountCodeDefaultValues: DiscountCodeFormValues = {
   amount: undefined,
   startDate: undefined,
   endDate: undefined,
-  usageLimit: 0,
+  usageLimit: 1,
 };
 
 export const stockSchema = z

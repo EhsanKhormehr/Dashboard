@@ -1,6 +1,7 @@
 "use server";
 import { prisma } from "@/lib/prisma";
-import {
+import { discountCodeSchema } from "../types/schema";
+import type {
   DiscountCodeFormValues,
   NewBrandFormValues,
   ProductFormValues,
@@ -10,8 +11,8 @@ import { Prisma } from "../../../../../generated/prisma/client";
 import { requireAdmin } from "@/features/auth/utils/requireAdmin";
 import { CommentStatus } from "../../../../../generated/prisma/enums";
 import { ProductCommentWhereInput } from "../../../../../generated/prisma/models";
-import getDiscountStatus from "@/lib/getDiscountStatus";
 import { LOW_STOCK_THRESHOLD } from "../../product-stock/lib/stock";
+import { z } from "zod";
 type FilteredProductsParams = {
   search?: string;
   status?: string;
@@ -525,12 +526,29 @@ export const changeProductCommentStatus = async (
 };
 
 // Discount code
+export type GetDiscountCodesParams = {
+  search?: string;
+  isActive?: string;
+  perPage?: string;
+  page?: string;
+};
 
-export const createDiscountCode = async (data: DiscountCodeFormValues) => {
+export const createDiscountCode = async (input: DiscountCodeFormValues) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
-      return await prisma.discountCode.create({
+      const data = discountCodeSchema.parse(input);
+
+      const existingCode = await prisma.discountCode.findFirst({
+        where: { code: { equals: data.code, mode: "insensitive" } },
+        select: { id: true },
+      });
+
+      if (existingCode) {
+        throw new Error("A discount code with this code already exists.");
+      }
+
+      return prisma.discountCode.create({
         data: {
           name: data.name,
           code: data.code,
@@ -538,41 +556,62 @@ export const createDiscountCode = async (data: DiscountCodeFormValues) => {
           discountType: data.discountType,
           startDate: data.startDate!,
           endDate: data.endDate!,
-          amount: data.amount,
-          percentage: data.percentage,
+          amount: data.discountType === "FIXED" ? data.amount : null,
+          percentage: data.discountType === "PERCENTAGE" ? data.percentage : null,
         },
       });
     },
   });
 };
 
-export const getDiscountCodes = async () => {
+export const getDiscountCodes = async (params: GetDiscountCodesParams = {}) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
-      return await prisma.discountCode.findMany({
-        where: {},
+
+      const requestedPage = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
+      const parsedPerPage = Number.parseInt(params.perPage || "12", 10);
+      const perPage = [12, 24, 48].includes(parsedPerPage) ? parsedPerPage : 12;
+      const search = params.search?.trim().slice(0, 100);
+
+      const where: Prisma.DiscountCodeWhereInput = {};
+
+      if (search) {
+        where.OR = [
+          { name: { contains: search, mode: "insensitive" } },
+          { code: { contains: search, mode: "insensitive" } },
+        ];
+      }
+
+      if (params.isActive === "true") where.isActive = true;
+      if (params.isActive === "false") where.isActive = false;
+
+      const totalCount = await prisma.discountCode.count({ where });
+      const totalPages = Math.ceil(totalCount / perPage);
+      const page = totalPages > 0 ? Math.min(requestedPage, totalPages) : 1;
+
+      const discountCodes = await prisma.discountCode.findMany({
+        where,
         orderBy: { createdAt: "desc" },
+        skip: (page - 1) * perPage,
+        take: perPage,
       });
+
+      return { discountCodes, totalCount, page, perPage, totalPages };
     },
   });
 };
 
-export const toggleDiscountCodeActive = async (
-  id: string,
-  isActive: boolean,
-) => {
+export const toggleDiscountCodeActive = async (id: string, isActive: boolean) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
+      const validatedId = z.string().min(1).parse(id);
+      const validatedIsActive = z.boolean().parse(isActive);
 
-      return await prisma.discountCode.update({
-        where: {
-          id,
-        },
-        data: {
-          isActive,
-        },
+      return prisma.discountCode.update({
+        where: { id: validatedId },
+        data: { isActive: validatedIsActive },
       });
     },
   });
@@ -582,11 +621,8 @@ export const deleteDiscountCode = async (id: string) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
-      return await prisma.discountCode.delete({
-        where: {
-          id,
-        },
-      });
+      const validatedId = z.string().min(1).parse(id);
+      return prisma.discountCode.delete({ where: { id: validatedId } });
     },
   });
 };
@@ -595,35 +631,49 @@ export const getDiscountCodeById = async (id: string) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
-      return await prisma.discountCode.findUnique({
-        where: {
-          id,
-        },
-      });
+      const validatedId = z.string().min(1).parse(id);
+      return prisma.discountCode.findUnique({ where: { id: validatedId } });
     },
   });
 };
 
-export const updateDiscountCode = async (
-  id: string,
-  data: DiscountCodeFormValues,
-) => {
+export const updateDiscountCode = async (id: string, input: DiscountCodeFormValues) => {
   return executeAction({
     actionFn: async () => {
       await requireAdmin();
-      return await prisma.discountCode.update({
-        where: {
-          id,
-        },
+      const validatedId = z.string().min(1).parse(id);
+      const data = discountCodeSchema.parse(input);
+
+      const [existingCode, currentDiscount] = await Promise.all([
+        prisma.discountCode.findFirst({
+          where: { code: { equals: data.code, mode: "insensitive" } },
+          select: { id: true },
+        }),
+        prisma.discountCode.findUnique({
+          where: { id: validatedId },
+          select: { usageCount: true },
+        }),
+      ]);
+
+      if (!currentDiscount) throw new Error("Discount code not found.");
+      if (existingCode && existingCode.id !== validatedId) {
+        throw new Error("A discount code with this code already exists.");
+      }
+      if (data.usageLimit < currentDiscount.usageCount) {
+        throw new Error("Usage limit cannot be lower than the number of times this code has been used.");
+      }
+
+      return prisma.discountCode.update({
+        where: { id: validatedId },
         data: {
           name: data.name,
           code: data.code,
           discountType: data.discountType,
-          percentage: data.percentage,
-          amount: data.amount,
+          percentage: data.discountType === "PERCENTAGE" ? data.percentage : null,
+          amount: data.discountType === "FIXED" ? data.amount : null,
           usageLimit: data.usageLimit,
-          startDate: data.startDate,
-          endDate: data.endDate,
+          startDate: data.startDate!,
+          endDate: data.endDate!,
         },
       });
     },
