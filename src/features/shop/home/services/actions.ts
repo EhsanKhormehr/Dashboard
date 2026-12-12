@@ -28,8 +28,14 @@ export type HomeRatedProduct = HomeProduct & {
 export const getHomeData = async () => {
   return executeAction({
     actionFn: async () => {
-      const [categories, brands, newArrivals, bestSellerRows, topRatedRows] =
-        await Promise.all([
+      const [
+        categories,
+        brands,
+        newArrivals,
+        bestSellerRows,
+        topRatedRows,
+        banners,
+      ] = await Promise.all([
           prisma.category.findMany({
             where: {
               products: {
@@ -153,6 +159,24 @@ export const getHomeData = async () => {
             ],
             take: 8,
           }),
+          prisma.banner.findMany({
+            where: {
+              isActive: true,
+            },
+            orderBy: [
+              { type: "asc" },
+              { sortOrder: "asc" },
+              { createdAt: "asc" },
+            ],
+            select: {
+              id: true,
+              title: true,
+              imageUrl: true,
+              linkUrl: true,
+              type: true,
+              sortOrder: true,
+            },
+          }),
         ]);
 
       const bestSellerIds = bestSellerRows
@@ -246,6 +270,7 @@ export const getHomeData = async () => {
         newArrivals,
         bestSellingProducts,
         topRatedProducts,
+        banners,
       };
     },
   });

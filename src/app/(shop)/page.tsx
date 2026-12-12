@@ -14,12 +14,12 @@ const HomePage = async () => {
 
   return (
     <div>
-      <HomeBanner />
+      <HomeBanner banners={homeData.banners.filter((banner) => banner.type === "HERO")} />
       <HomeCategory categories={homeData.categories} />
       <HomeTopRatedProducts products={homeData.topRatedProducts} />
       <HomeBestProducts products={homeData.bestSellingProducts} />
       <HomeBenefits />
-      <HomePromoBanners />
+      <HomePromoBanners banners={homeData.banners.filter((banner) => banner.type === "PROMO")} />
       <HomeFeaturedBrands brands={homeData.brands} />
       <HomeArrivals products={homeData.newArrivals} />
     </div>

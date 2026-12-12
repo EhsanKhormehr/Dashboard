@@ -6,7 +6,6 @@ import {
   PackagePlus,
   Tags,
   Tag,
-  Heart,
   Boxes,
   MessageSquareText,
   ListTree,
@@ -25,6 +24,8 @@ import {
   Users,
   UserPlus,
   ShoppingBag,
+  Images,
+  Image,
 } from "lucide-react";
 
 export type RouteItem = {
@@ -82,11 +83,6 @@ export const ROUTE_GROUPS: RouteGroup[] = [
         label: "Product Comments",
         icon: MessageSquareText,
       },
-      // {
-      //   href: "/dashboard/favorites",
-      //   label: "Favorites",
-      //   icon: Heart,
-      // },
     ],
   },
 
@@ -177,6 +173,24 @@ export const ROUTE_GROUPS: RouteGroup[] = [
     href: "/dashboard/orders",
     label: "Orders",
     icon: ShoppingBag,
+  },
+
+  {
+    label: "Banners",
+    icon: Images,
+    items: [
+      {
+        href: "/dashboard/banners",
+        label: "All Banners",
+        icon: Images,
+        exact: true,
+      },
+      {
+        href: "/dashboard/banners/new-banner",
+        label: "New Banner",
+        icon: FilePlus2,
+      },
+    ],
   },
 
   {

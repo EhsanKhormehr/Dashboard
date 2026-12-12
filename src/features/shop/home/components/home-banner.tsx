@@ -1,51 +1,55 @@
 "use client";
 
-import { Pagination, Autoplay } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
 import Image from "next/image";
-import React from "react";
+import Link from "next/link";
+import { Autoplay, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+
+import type { HomeBannerItem } from "@/types/banner";
 
 import "swiper/css";
 import "swiper/css/pagination";
-import Link from "next/link";
 
-const HomeBanner = () => {
+type HomeBannerProps = {
+  banners: HomeBannerItem[];
+};
+
+const HomeBanner = ({ banners }: HomeBannerProps) => {
+  if (banners.length === 0) return null;
+
+  const hasMultipleBanners = banners.length > 1;
+
   return (
     <div>
       <Swiper
         slidesPerView={1}
         modules={[Pagination, Autoplay]}
-        pagination={{ clickable: true }}
-        autoplay={{
-          delay: 4000,
-          disableOnInteraction: false,
-        }}
-        loop
+        pagination={hasMultipleBanners ? { clickable: true } : false}
+        autoplay={
+          hasMultipleBanners
+            ? {
+                delay: 4000,
+                disableOnInteraction: false,
+              }
+            : false
+        }
+        loop={hasMultipleBanners}
         className="home-banner-swiper"
       >
-        <SwiperSlide>
-          <Link href="/products" aria-label="Shop products">
-            <Image
-              src="/banner-1.png"
-              width={1900}
-              height={600}
-              alt="Shop our latest technology products"
-              priority
-              className="w-full h-auto object-contain"
-            />
-          </Link>
-        </SwiperSlide>
-        <SwiperSlide>
-          <Link href="/products" aria-label="Browse all products">
-            <Image
-              src="/banner-2.png"
-              width={1900}
-              height={600}
-              alt="Explore our product collection"
-              className="w-full h-auto object-contain"
-            />
-          </Link>
-        </SwiperSlide>
+        {banners.map((banner, index) => (
+          <SwiperSlide key={banner.id}>
+            <Link href={banner.linkUrl} aria-label={banner.title}>
+              <Image
+                src={banner.imageUrl}
+                width={1900}
+                height={600}
+                alt={banner.title}
+                priority={index === 0}
+                className="h-auto w-full object-contain"
+              />
+            </Link>
+          </SwiperSlide>
+        ))}
       </Swiper>
     </div>
   );
