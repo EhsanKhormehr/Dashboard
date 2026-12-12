@@ -105,6 +105,20 @@ export const getOrderById = async (orderId: string) => {
           items: {
             orderBy: { createdAt: "asc" },
           },
+          statusHistory: {
+            orderBy: { createdAt: "asc" },
+            include: {
+              changedBy: {
+                select: {
+                  id: true,
+                  userName: true,
+                  firstName: true,
+                  lastName: true,
+                  role: true,
+                },
+              },
+            },
+          },
         },
       });
     },

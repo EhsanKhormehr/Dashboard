@@ -128,13 +128,31 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items  OrderItem[]
-  user   User?       @relation(fields: [userId], references: [id])
-  userId String?
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+  user          User?                @relation(fields: [userId], references: [id])
+  userId        String?
 
   @@index([status])
   @@index([paymentStatus])
   @@index([createdAt])
+}
+
+model OrderStatusHistory {
+  id            String      @id @default(cuid())
+  orderId       String
+  fromStatus    OrderStatus?
+  toStatus      OrderStatus
+  note          String?     @db.Text
+  changedById   String?
+  changedByRole UserRole?
+  createdAt     DateTime    @default(now())
+
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  changedBy User? @relation("OrderStatusHistoryActor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@index([changedById])
 }
 
 model OrderItem {
@@ -239,7 +257,8 @@ model User {
   blogs           Blog[]
   blogComments    BlogComment[]
   productComments ProductComment[]
-  orders          Order[]
+  orders              Order[]
+  orderStatusChanges  OrderStatusHistory[] @relation("OrderStatusHistoryActor")
 
   @@index([isBanned])
   @@index([role])

@@ -9,6 +9,7 @@ import {
 } from "../lib/order-status";
 import type { DashboardOrderDetails } from "../types/types";
 import OrderStatusForm from "./order-status";
+import OrderStatusHistory from "@/features/shared/orders/components/order-status-history";
 
 type OrderDetailsProps = {
   order: DashboardOrderDetails;
@@ -147,6 +148,10 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
 
         <div className="space-y-6">
           <OrderStatusForm order={order} />
+          <OrderStatusHistory
+            history={order.statusHistory}
+            orderUserId={order.userId}
+          />
 
           <Card className="shadow-card">
             <CardHeader>

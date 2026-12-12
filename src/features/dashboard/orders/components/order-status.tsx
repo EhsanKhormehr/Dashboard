@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -24,12 +25,14 @@ const OrderStatusForm = ({ order }: OrderStatusProps) => {
   const [status, setStatus] = useState<OrderStatus>(order.status);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>(order.paymentStatus);
   const [trackingCode, setTrackingCode] = useState(order.trackingCode ?? "");
+  const [note, setNote] = useState("");
   const { mutate: saveOrder, isPending } = useUpdateOrder();
 
   useEffect(() => {
     setStatus(order.status);
     setPaymentStatus(order.paymentStatus);
     setTrackingCode(order.trackingCode ?? "");
+    setNote("");
   }, [order.id, order.status, order.paymentStatus, order.trackingCode]);
 
   const hasChanges =
@@ -43,6 +46,7 @@ const OrderStatusForm = ({ order }: OrderStatusProps) => {
       status,
       paymentStatus,
       trackingCode,
+      note: status !== order.status ? note : undefined,
     });
   };
 
@@ -101,6 +105,22 @@ const OrderStatusForm = ({ order }: OrderStatusProps) => {
             maxLength={100}
           />
         </div>
+
+        {status !== order.status && (
+          <div className="space-y-2">
+            <label htmlFor="order-status-note" className="text-sm font-medium">
+              Status Update Note (optional)
+            </label>
+            <Textarea
+              id="order-status-note"
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Add a short note about this status change..."
+              maxLength={500}
+              rows={3}
+            />
+          </div>
+        )}
 
         <p className="text-xs leading-5 text-muted-foreground">
           Payment status is managed manually for now. No payment gateway is connected.

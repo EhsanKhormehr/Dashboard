@@ -26,6 +26,7 @@ const updateOrderSchema = z.object({
   status: z.enum(["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]),
   paymentStatus: z.enum(["UNPAID", "PAID", "FAILED"]),
   trackingCode: z.string().trim().max(100, "Tracking code is too long").optional(),
+  note: z.string().trim().max(500, "Status note is too long").optional(),
 });
 
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
@@ -178,6 +179,20 @@ export const getOrderById = async (orderId: string) => {
           items: {
             orderBy: { createdAt: "asc" },
           },
+          statusHistory: {
+            orderBy: { createdAt: "asc" },
+            include: {
+              changedBy: {
+                select: {
+                  id: true,
+                  userName: true,
+                  firstName: true,
+                  lastName: true,
+                  role: true,
+                },
+              },
+            },
+          },
         },
       });
     },
@@ -187,7 +202,7 @@ export const getOrderById = async (orderId: string) => {
 export const updateOrder = async (input: UpdateOrderInput) => {
   return executeAction({
     actionFn: async () => {
-      await requireAdmin();
+      const admin = await requireAdmin();
       const data = updateOrderSchema.parse(input);
 
       return prisma.$transaction(async (tx) => {
@@ -248,7 +263,7 @@ export const updateOrder = async (input: UpdateOrderInput) => {
           }
         }
 
-        return tx.order.update({
+        const updatedOrder = await tx.order.update({
           where: { id: data.orderId },
           data: {
             status: data.status,
@@ -256,6 +271,21 @@ export const updateOrder = async (input: UpdateOrderInput) => {
             trackingCode: data.trackingCode?.trim() || null,
           },
         });
+
+        if (order.status !== data.status) {
+          await tx.orderStatusHistory.create({
+            data: {
+              orderId: order.id,
+              fromStatus: order.status,
+              toStatus: data.status,
+              note: data.note?.trim() || null,
+              changedById: admin.id,
+              changedByRole: admin.role,
+            },
+          });
+        }
+
+        return updatedOrder;
       });
     },
   });

@@ -310,6 +310,15 @@ export const placeOrder = async (data: PlaceOrderInput) => {
             items: {
               create: orderItems,
             },
+            statusHistory: {
+              create: {
+                fromStatus: null,
+                toStatus: "PROCESSING",
+                note: "Order placed",
+                changedById: currentUser.id,
+                changedByRole: currentUser.role,
+              },
+            },
           },
           select: {
             id: true,

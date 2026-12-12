@@ -10,6 +10,7 @@ import {
   paymentStatusVariants,
 } from "@/features/account/shared/lib/order-status";
 import type { getOrderById } from "../services/actions";
+import OrderStatus from "./order-status";
 import { ArrowLeft, MapPin, Package, ReceiptText } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -76,6 +77,12 @@ const OrderDetailsContent = ({ order }: OrderDetailsContentProps) => {
               </p>
             )}
           </section>
+
+          <OrderStatus
+            history={order.statusHistory}
+            orderUserId={order.userId}
+            viewerUserId={order.userId}
+          />
 
           <section className="rounded-2xl bg-background p-4 shadow-soft-card">
             <div className="flex items-center justify-between">
