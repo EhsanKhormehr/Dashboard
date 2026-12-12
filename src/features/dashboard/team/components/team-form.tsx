@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
@@ -17,33 +18,62 @@ import { useForm, Controller, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   newTeamMemberDefaultValues,
-  NewTeamMemberFormValues,
+  type NewTeamMemberFormValues,
   newTeamMemberSchema,
 } from "../types/schema";
 import ErrorMessage from "@/components/common/error-message";
-import { useCreateTeamMember } from "../services/useMutation";
+import {
+  useCreateTeamMember,
+  useUpdateTeamMember,
+} from "../services/useMutation";
 import ControlledInput from "@/components/common/controlled-input";
 import normalizeImage from "@/lib/normalizeImage";
 
-export default function TeamForm() {
+type TeamFormProps = {
+  memberId?: string;
+  initialData?: NewTeamMemberFormValues;
+  onSuccess?: () => void;
+};
+
+export default function TeamForm({
+  memberId,
+  initialData,
+  onSuccess,
+}: TeamFormProps) {
   const form = useForm<NewTeamMemberFormValues>({
     resolver: zodResolver(newTeamMemberSchema),
-    defaultValues: newTeamMemberDefaultValues,
+    defaultValues: initialData ?? newTeamMemberDefaultValues,
   });
+
   const {
     handleSubmit,
     control,
     formState: { errors },
   } = form;
-  const { mutate: createTeamMember } = useCreateTeamMember();
 
-  const addNewTeamMemberHandler = (data: NewTeamMemberFormValues) => {
-    createTeamMember(data);
+  const { mutate: createTeamMember, isPending: isCreating } =
+    useCreateTeamMember();
+  const { mutate: updateTeamMember, isPending: isUpdating } =
+    useUpdateTeamMember();
+
+  const isEditing = Boolean(memberId);
+  const isPending = isCreating || isUpdating;
+
+  const submitHandler = (data: NewTeamMemberFormValues) => {
+    if (memberId) {
+      updateTeamMember(
+        { id: memberId, data },
+        { onSuccess },
+      );
+      return;
+    }
+
+    createTeamMember(data, { onSuccess });
   };
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit(addNewTeamMemberHandler)}>
+      <form onSubmit={handleSubmit(submitHandler)}>
         <FieldSet>
           <FieldGroup className="flex flex-col items-center">
             <Label
@@ -73,6 +103,7 @@ export default function TeamForm() {
               Upload Photo
             </span>
           </FieldGroup>
+
           <FieldGroup className="max-w-[800px] grid grid-cols-1 md:grid-cols-2 px-7 mx-auto mt-6">
             <ControlledInput<NewTeamMemberFormValues>
               name="firstName"
@@ -90,22 +121,22 @@ export default function TeamForm() {
             />
             <ControlledInput<NewTeamMemberFormValues>
               name="email"
-              type="text"
-                    placeholder="Enter your email"
+              type="email"
+              placeholder="Enter your email"
               className="bg-background rounded-sm py-6"
               label="Email"
             />
             <ControlledInput<NewTeamMemberFormValues>
               name="phoneNumber"
               type="text"
-                    placeholder="Enter your phone number"
+              placeholder="Enter your phone number"
               className="bg-background rounded-sm py-6"
               label="Phone Number"
             />
             <ControlledInput<NewTeamMemberFormValues>
               name="position"
               type="text"
-                    placeholder="Enter your position"
+              placeholder="Enter your position"
               className="bg-background rounded-sm py-6"
               label="Position"
             />
@@ -116,7 +147,7 @@ export default function TeamForm() {
                 name="gender"
                 render={({ field }) => (
                   <Select
-                    onValueChange={(value) => field.onChange(value)}
+                    onValueChange={field.onChange}
                     value={field.value}
                   >
                     <SelectTrigger className="bg-background rounded-sm py-6">
@@ -134,10 +165,19 @@ export default function TeamForm() {
               {errors.gender && <ErrorMessage text={errors.gender.message} />}
             </Field>
           </FieldGroup>
+
           <FieldGroup className="flex items-center justify-center mt-10">
             <Field className="max-w-[270px]">
-              <Button type="submit" className="text-[18px] font-bold py-6">
-                Add Now
+              <Button
+                type="submit"
+                disabled={isPending}
+                className="text-[18px] font-bold py-6"
+              >
+                {isPending
+                  ? "Saving..."
+                  : isEditing
+                    ? "Save Changes"
+                    : "Add Now"}
               </Button>
             </Field>
           </FieldGroup>

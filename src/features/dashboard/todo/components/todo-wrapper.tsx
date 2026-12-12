@@ -14,6 +14,7 @@ export default function TodoWrapper({ todos }: TodoWrapperProps) {
           title={todo.title}
           id={todo.id}
           isFavorite={todo.isFavorite}
+          isCompleted={todo.isCompleted}
         />
       ))}
 

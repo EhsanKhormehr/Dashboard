@@ -4,6 +4,7 @@ import { executeAction } from "@/lib/executeAction";
 import { CreateTodoInput } from "../types/todo";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/features/auth/utils/requireAdmin";
+import z from "zod";
 
 export const createTodo = async (data: CreateTodoInput) => {
   return executeAction({
@@ -37,7 +38,11 @@ export const getPaginatedTodos = async (page = 1) => {
       const todos = await prisma.todo.findMany({
         skip,
         take: perPage,
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        orderBy: [
+          { isCompleted: "asc" },
+          { createdAt: "asc" },
+          { id: "asc" },
+        ],
       });
 
       return {
@@ -63,6 +68,30 @@ export const toggleTodoFavorite = async (id: string, isFavorite: boolean) => {
         data: {
           isFavorite: !isFavorite,
         },
+      });
+    },
+  });
+};
+
+
+export const toggleTodoCompletion = async (
+  id: string,
+  isCompleted: boolean,
+) => {
+  return executeAction({
+    actionFn: async () => {
+      await requireAdmin();
+
+      const validatedData = z
+        .object({
+          id: z.string().min(1),
+          isCompleted: z.boolean(),
+        })
+        .parse({ id, isCompleted });
+
+      return prisma.todo.update({
+        where: { id: validatedData.id },
+        data: { isCompleted: validatedData.isCompleted },
       });
     },
   });
